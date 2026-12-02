@@ -51,6 +51,22 @@ ok('C: 0 hjemme – uændret og intet opslag', t === '0 materiale(r) hjemme | 3 
 const før2 = opslag.length; t = await hover('111111111');
 ok('Samme post igen: gemte tal, intet nyt opslag', opslag.length === før2 && t.includes('Hjemme her'), t);
 
+// Smalt og lavt vindue: tooltip'en skal blive inden for kanterne og ikke dække rækken
+await p.setViewport({ width: 380, height: 290 });
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
+await hover('111111111');
+const g = await p.evaluate(() => { const s = document.querySelector('.mdc-tooltip__surface').getBoundingClientRect();
+  const row = [...document.querySelectorAll('tbody tr')].find((t) => t.cells[1].textContent === '111111111').getBoundingClientRect();
+  return { l: s.left, r: s.right, t: s.top, b: s.bottom, rt: row.top, rb: row.bottom, vw: innerWidth, vh: innerHeight }; });
+ok('Smalt/lavt vindue: inden for kanterne og dækker ikke rækken', g.l >= 7.5 && g.r <= g.vw - 7.5 && g.t >= 7.5 && g.b <= g.vh - 7.5 && (g.b <= g.rt || g.t >= g.rb), JSON.stringify(g));
+await p.screenshot({ path: T + 'status-smal.png' });
+await p.setViewport({ width: 230, height: 500 });
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
+await hover('111111111');
+const g2 = await p.evaluate(() => { const s = document.querySelector('.mdc-tooltip__surface').getBoundingClientRect(); return { l: s.left, r: s.right, vw: innerWidth }; });
+ok('Vindue smallere end tooltip: linjerne brydes, intet skæres af', g2.l >= 7.5 && g2.r <= g2.vw - 7.5, JSON.stringify(g2));
+await p.setViewport({ width: 1200, height: 700 });
+
 await p.goto('https://cicero.systematic.com/katalog-status?filial=Mørkhøj'); await w(300);
 t = await hover('111111111');
 ok('Filial skiftet til Mørkhøj: Mørkhøj er "her"', t === '2 materiale(r) hjemme | 5 materiale(r) i alt | Hjemme her | Voksen/Skønlitteratur: 1 | Andre filialer | Hovedbiblioteket · Voksen/Udlån/Skønlitteratur: 1', t);

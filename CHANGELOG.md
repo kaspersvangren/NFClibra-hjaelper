@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.6.1
+- Status-tooltip'en med placeringer holder sig inden for vinduet: den skubbes ind fra højre kant, lange linjer brydes i et smalt vindue, og den lægges over rækken, hvis den ellers går ud over bunden.
+
 ## 0.6.0
 - Placeringer i Ciceros status-tooltip (fx "2/5" i katalogets resultatliste): under Ciceros egne linjer står, hvor de hjemmeværende eksemplarer står – først "Hjemme her" for den filial, man står på (øverst til højre i Cicero), derefter "Andre filialer" med filialnavn. Ved 0 hjemme ændres intet. "Hjemme" pr. placering = eksemplarer minus udlånte. Egen kontakt i opsætningen.
 - README, LÆSMIG og opsætningen beskriver nu præcist, hvad udvidelsen gør: beholdningen slås op i Cicero med brugerens eget login (kun læsning, kun bogens data), og Ctrl+C lægger det kopierede på udklipsholderen.

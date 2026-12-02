@@ -63,7 +63,38 @@
     return d;
   }
 
-  function skriv(surf, data) {
+  /**
+   * Cicero placerede tooltip'en, før linjerne kom til, så den kan rage ud over vinduet nu.
+   * Skub den ind (8 px fra kanten), bryd lange linjer, hvis den er bredere end vinduet,
+   * og læg den over rækken i stedet for under, hvis den går ud over bunden.
+   */
+  function tilpas(surf, rowRect) {
+    const pane = surf.closest('.cdk-overlay-pane') || surf.closest('.mat-mdc-tooltip, .mat-tooltip') || surf;
+    const M = 8;
+    pane.style.transform = '';
+    let r = surf.getBoundingClientRect();
+    if (r.width > innerWidth - 2 * M) {
+      surf.style.maxWidth = innerWidth - 2 * M + 'px';
+      surf.querySelectorAll('[' + MARK + '] div').forEach((d) => { d.style.whiteSpace = 'normal'; });
+      r = surf.getBoundingClientRect();
+    }
+    let dx = 0, dy = 0;
+    if (r.right > innerWidth - M) dx = innerWidth - M - r.right;
+    if (r.left + dx < M) dx = M - r.left;
+    if (rowRect) {
+      const overRaekken = r.top < rowRect.bottom && r.bottom > rowRect.top;
+      if (r.bottom > innerHeight - M || overRaekken) {
+        const op = rowRect.top - 4 - r.bottom;          // over rækken
+        const ned = rowRect.bottom + 4 - r.top;         // under rækken
+        if (r.top + op >= M) dy = op;
+        else if (r.bottom + ned <= innerHeight - M) dy = ned;
+        else dy = Math.max(M - r.top, innerHeight - M - r.bottom);
+      }
+    }
+    if (dx || dy) pane.style.transform = `translate(${Math.round(dx)}px, ${Math.round(dy)}px)`;
+  }
+
+  function skriv(surf, data, rowRect) {
     const hjemme = (data.placeringer || [])
       .map((p) => ({ ...p, hjemme: (p.eks || 0) - (p.udlaant || 0) }))
       .filter((p) => p.hjemme > 0 && p.placering);
@@ -98,6 +129,7 @@
     if (!surf.isConnected || surf.querySelector('[' + MARK + ']')) return;
     surf.style.maxWidth = 'none';
     surf.append(boks);
+    tilpas(surf, rowRect);
   }
 
   async function nyTooltip(el) {
@@ -114,7 +146,7 @@
     surf.__nhIgang = true;
     const data = await NH.hentBeholdning(faust);
     surf.__nhIgang = false;
-    if (data && !data.fejl && surf.isConnected) skriv(surf, data);
+    if (data && !data.fejl && surf.isConnected) skriv(surf, data, row.isConnected ? row.getBoundingClientRect() : null);
   }
 
   // Ciceros tooltips ligger i CDK's overlay-lag; hold øje med, hvornår en dukker op
