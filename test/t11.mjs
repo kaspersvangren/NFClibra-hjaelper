@@ -33,7 +33,7 @@ p.on('request', (r) => {
     const f = JSON.parse(r.postData()).bibliographicRecordId.value;
     return setTimeout(() => r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(LISTER[f] || []) }), 100);
   }
-  const mi = u.pathname.match(/^\/FBS\/rest\/cloud\/DK-715900\/material\/materialinfo\/(\d+)$/);
+  const mi = u.pathname.match(/^\/FBS\/rest\/cloud\/DK-715900\/material\/materialInfo\/(\d+)$/);
   if (mi) {
     info.push({ id: +mi[1], metode: r.method(), auth: r.headers().authorization });
     samtidige++; maks = Math.max(maks, samtidige);
@@ -41,6 +41,7 @@ p.on('request', (r) => {
     const svar = INFO[id] || (id >= 1000 ? L(true, 'Hylde ' + (id - 1000), 'Magasin', 'På plads') : null);
     return setTimeout(() => { samtidige--; svar ? r.respond({ status: 200, contentType: 'application/json', body: JSON.stringify(svar) }) : r.respond({ status: 500, body: '' }); }, 200);
   }
+  if (/\/material\/materialinfo\//i.test(u.pathname)) return r.respond({ status: 404, body: '' });   // forkert stavet adresse: som Cicero
   if (u.pathname.startsWith('/FBS/')) return r.respond({ status: 200, contentType: 'application/json', body: '{}' });
   r.respond({ status: 200, contentType: 'text/html; charset=utf-8', body: fs.readFileSync(T + 'spa.html') });
 });

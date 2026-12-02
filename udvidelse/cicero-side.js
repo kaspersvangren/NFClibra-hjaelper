@@ -132,7 +132,7 @@
     for (let forsoeg = 0; forsoeg < 2; forsoeg++) {
       const auth = await frisBillet(forsoeg ? 10000 : 4000);
       if (!auth) return { fejl: 'intet login' };
-      const r = await post(`/FBS/rest/cloud/${agency}/material/materialinfo/${mid}`, null, auth, 'GET');
+      const r = await post(`/FBS/rest/cloud/${agency}/material/materialInfo/${mid}`, null, auth, 'GET');
       if (r.status === 401 || r.status === 403) { if (billet === auth) billet = null; continue; }
       if (r.status !== 200) return { fejl: 'HTTP ' + r.status };
       try {

@@ -22,7 +22,7 @@ Kører kun på `cicero.systematic.com` og sandkassen `cloud-education.nonprod.ci
 
 - **Placeringer i status** – holder man musen over status (fx "2/5"), står Ciceros tooltip-tekst sammen med, hvor de hjemmeværende står: først den filial, man står på, derefter andre filialer. Vises til venstre for status. Samme opslag og login som beholdningen. "Hjemme" pr. placering regnes som eksemplarer minus udlånte.
 - **Klik på status** – åbner posten direkte på fanen Materialer.
-- **IMS-placering** – på fanen Materialer står IMS-hyldeteksten under Placering (fx `↳ VO krimi/spænd Jeo - Ka`, på lageret med hyldenummer). Musen over linjen viser IMS-placeringen og IMS-status. Materialenummer → internt id læses fra Ciceros egen materialeliste (kun de to felter), og hvert materiale slås op ligesom når man åbner det i Cicero (`material/materialinfo`), med Ciceros eget login. Kun synlige rækker, højst 3 ad gangen, svar huskes i 2 minutter.
+- **IMS-placering** – på fanen Materialer står IMS-hyldeteksten under Placering (fx `↳ VO krimi/spænd Jeo - Ka`, på lageret med hyldenummer). Musen over linjen viser IMS-placeringen og IMS-status. Materialenummer → internt id læses fra Ciceros egen materialeliste (kun de to felter), og hvert materiale slås op ligesom når man åbner det i Cicero (`material/materialInfo`), med Ciceros eget login. Kun synlige rækker, højst 3 ad gangen, svar huskes i 2 minutter.
 
 **Privatliv**
 - **Skjul CPR-numre** – prikker mens man taster i CPR-felter og Låner-feltet (så længe der kun er cifre), ellers `311210-****`. Hold øjet nede for at se hele nummeret. Det er en beskyttelse mod at blive kigget over skulderen, ikke en sikkerhedsfunktion.
