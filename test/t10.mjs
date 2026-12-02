@@ -80,10 +80,22 @@ await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 const c = await celle('222222222');
 await p.evaluate(() => { window.log = []; });
 await p.mouse.click(c.x, c.y); await w(1800);
-const st = await p.evaluate(() => ({ log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent }));
-ok('Klik på status åbner posten på fanen Materialer (også når Cicero selv vælger første fane bagefter)', st.valgt === 'Materialer' && st.log.includes('aabn-post:222222222'), JSON.stringify(st));
-ok('Katalogets egen fane "Materialer" røres ikke', !st.log.some((x) => x.startsWith('katalogfane')));
-await p.evaluate(() => { window.log = []; });
+let st = await p.evaluate(() => ({ log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent }));
+ok('Klik på status åbner posten på fanen Materialer med ét klik', st.valgt === 'Materialer' && st.log.filter((x) => x === 'flyinfane:Materialer').length === 1 && st.log.includes('aabn-post:222222222'), JSON.stringify(st));
+// Hvis Cicero selv vælger første fane bagefter: højst ét klik mere
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
+await p.evaluate(() => { window.__ciceroNulstiller = true; window.log = []; });
+await p.mouse.click(c.x, c.y); await w(2200);
+st = await p.evaluate(() => ({ log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent }));
+ok('Cicero skifter selv tilbage: ét klik mere, i alt to', st.valgt === 'Materialer' && st.log.filter((x) => x === 'flyinfane:Materialer').length === 2, JSON.stringify(st));
+// Faner uden aflæselig valgt-tilstand: kun ét klik, aldrig flere
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
+await p.evaluate(() => { window.log = []; new MutationObserver(() => document.querySelectorAll('#flyin [role=tab][aria-selected]').forEach((f) => f.removeAttribute('aria-selected'))).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected'] }); });
+await p.mouse.click(c.x, c.y); await w(2200);
+const log3 = await p.evaluate(() => window.log.slice());
+ok('Valgt fane kan ikke aflæses: præcis ét klik', log3.filter((x) => x === 'flyinfane:Materialer').length === 1, JSON.stringify(log3));
+ok('Katalogets egen fane "Materialer" røres ikke', !st.log.some((x) => x.startsWith('katalogfane')) && !log3.some((x) => x.startsWith('katalogfane')));
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 await p.click('tr[data-f="111111111"] td:first-child'); await w(1500);
 const st2 = await p.evaluate(() => [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent);
 ok('Klik andre steder på rækken: posten åbner som normalt', st2 === 'Bibliografisk post', st2);

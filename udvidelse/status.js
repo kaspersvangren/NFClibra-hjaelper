@@ -231,18 +231,20 @@
     const faust = row && NH.rowValues(row).faust[0];
     if (!faust) return;
     skjul();
-    // Cicero åbner selv posten (klik på rækken); udvidelsen venter på flyin'en og skifter fane
+    // Cicero åbner selv posten (klik på rækken). Udvidelsen klikker på Materialer én gang, så snart fanerne er der.
+    // Gentagne klik får Cicero til at indlæse fanen forfra (indholdet forsvinder), så der klikkes højst én gang mere –
+    // og kun hvis det tydeligt kan ses, at Cicero selv har valgt en anden fane bagefter.
     (async () => {
       const fane = await NH.waitFor(() => { const f = materialerFane(); return f && flyinViser(faust, f) ? f : null; }, 5000);
       if (!fane) return;
-      // Cicero kan selv vælge første fane, når posten er indlæst: bliv ved, til Materialer er valgt to gange i træk
-      let stabil = 0;
-      for (let i = 0; i < 10 && stabil < 2; i++) {
+      if (!valgt(fane)) fane.click();
+      const kanSes = () => { const f = materialerFane(); return f && [...f.parentElement.querySelectorAll('[role="tab"]')].some(valgt); };
+      const t0 = Date.now();
+      while (Date.now() - t0 < 1500) {
+        await NH.sleep(150);
         const f = materialerFane();
-        if (!f) return;
-        if (valgt(f)) stabil++;
-        else { stabil = 0; f.click(); }
-        await NH.sleep(250);
+        if (!f || !kanSes()) return;          // kan ikke aflæse valgt fane: gør ikke mere
+        if (!valgt(f)) { f.click(); return; } // Cicero skiftede selv tilbage: ét klik mere, og så stop
       }
     })();
   }, true);
