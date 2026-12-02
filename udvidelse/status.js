@@ -240,6 +240,35 @@
   };
   const valgt = (f) => f.getAttribute('aria-selected') === 'true' || /mdc-tab--active|mat-tab-label-active/.test(f.className);
 
+  // Glider posten (en animation på et element, der rummer fanen)? Uendelige animationer (spinnere o.l.) tæller ikke.
+  const glider = (f) => {
+    try {
+      return document.getAnimations().some((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.contains
+        && a.effect.target.contains(f) && a.effect.getComputedTiming().iterations !== Infinity);
+    } catch (_) { return false; }
+  };
+  // Tjekkes ved hver skærmopdatering. Sand, når posten er landet og Ciceros opslag er færdige; falsk efter 4 s.
+  const landet = (klikTid = Date.now()) => new Promise((res) => {
+    const t0 = Date.now();
+    let pos = '', siden = Date.now(), saaAnim = false, rolige = 0;
+    (function trin() {
+      if (Date.now() - t0 > 4000) return res(false);
+      const f = materialerFane();
+      if (f) {
+        const r = f.getBoundingClientRect(), p = r.left.toFixed(1) + ',' + r.top.toFixed(1), flyttet = p !== pos;
+        if (flyttet) { pos = p; siden = Date.now(); }
+        const anim = glider(f);
+        if (anim) saaAnim = true;
+        rolige = anim || flyttet ? 0 : rolige + 1;               // to rolige skærmopdateringer: Cicero har fået besked om, at posten er landet
+        const stille = saaAnim ? rolige >= 2 : Date.now() - siden >= 200;
+        const roligt = net.igang === 0 && Date.now() - net.t >= 120;
+        const hentet = net.set > klikTid || Date.now() - klikTid > 700; // ingen opslag set efter et øjeblik: posten var klar
+        if (stille && ((roligt && hentet) || Date.now() - klikTid > 3000)) return res(true);
+      }
+      requestAnimationFrame(trin);
+    })();
+  });
+
   document.addEventListener('click', (e) => {
     if (!NH.cfg.statusKlik || e.button !== 0 || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
     const celle = e.target.closest && e.target.closest(CELLE);
@@ -250,27 +279,14 @@
     skjul();
     // Cicero åbner selv posten (klik på rækken). Posten glider ind fra højre, og fanerne dukker op, før den er
     // færdighentet. Klikkes der, mens posten glider, skjuler Cicero fanens indhold, når den er på plads; klikkes der,
-    // før posten er hentet, tegnes indholdet forfra. Derfor ventes der, til posten har stået stille et øjeblik og
-    // Ciceros egne opslag er færdige – og så klikkes der på Materialer præcis én gang, som et rigtigt museklik.
-    // Står posten ikke stille inden for 4 s, klikkes der slet ikke.
+    // før posten er hentet, tegnes indholdet forfra. Derfor klikkes der på Materialer præcis én gang, som et rigtigt
+    // museklik, i det øjeblik posten er landet og Ciceros egne opslag er færdige. Kan udvidelsen ikke se postens
+    // animation, venter den i stedet, til posten har stået stille i 0,2 s. Lander posten ikke inden for 4 s: intet klik.
     const klikTid = Date.now();
     (async () => {
       const fane = await NH.waitFor(() => { const f = materialerFane(); return f && flyinViser(faust, f) ? f : null; }, 5000);
       if (!fane) return;
-      let pos = '', siden = Date.now(), stille = false;
-      await NH.waitFor(() => {
-        const f = materialerFane();
-        if (!f) return false;
-        const r = f.getBoundingClientRect(), p = Math.round(r.left) + ',' + Math.round(r.top);
-        if (p !== pos) { pos = p; siden = Date.now(); }
-        stille = Date.now() - siden >= 200;
-        const roligt = net.igang === 0 && Date.now() - net.t >= 120;
-        const hentet = net.set > klikTid || Date.now() - klikTid > 700; // ingen opslag set efter et øjeblik: posten var klar
-        return stille && ((roligt && hentet) || Date.now() - klikTid > 3000);
-      }, 4000);
-      if (!stille) return;
-      const f0 = materialerFane();
-      if (f0 && !valgt(f0)) museklik(f0);
+      if (await landet(klikTid)) { const f0 = materialerFane(); if (f0 && !valgt(f0)) museklik(f0); }
     })();
   }, true);
 })();

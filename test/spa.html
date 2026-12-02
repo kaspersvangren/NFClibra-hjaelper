@@ -147,15 +147,18 @@ function render() {
         fl.style.display = 'block';
         // Posten glider ind fra højre (900 ms). Vælges en fane undervejs, skjuler Cicero dens indhold, når posten er på plads
         let glider = !window.__udenGlid, klikUnderGlid = false;
-        if (glider) { const g0 = Date.now(); fl.style.transform = 'translateX(600px)';
+        const glidSlut = () => { glider = false; window.__tider.slut = performance.now();
+          if (klikUnderGlid) { L('klik-under-glid'); const ind = fl.querySelector('#fanindhold'); if (ind) ind.style.visibility = 'hidden'; } };
+        window.__tider = {};
+        if (glider && window.__waapiGlid) { fl.animate([{ transform: 'translateX(600px)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }).onfinish = glidSlut; }
+        else if (glider) { const g0 = Date.now(); fl.style.transform = 'translateX(600px)';
           const trin = setInterval(() => { const t = Math.min(1, (Date.now() - g0) / 900); fl.style.transform = 'translateX(' + Math.round(600 * (1 - t) ** 2) + 'px)';
-            if (t >= 1) { clearInterval(trin); fl.style.transform = ''; glider = false;
-              if (klikUnderGlid) { L('klik-under-glid'); const ind = fl.querySelector('#fanindhold'); if (ind) ind.style.visibility = 'hidden'; } } }, 16); }
+            if (t >= 1) { clearInterval(trin); fl.style.transform = ''; glidSlut(); } }, 16); }
         fl.innerHTML = `<div style="background:#1565c0;color:#fff;padding:10px"><b>${tr.cells[0].textContent}</b> Faust-nr. <span class="chip">${tr.dataset.f}</span></div>
           <div role="tablist" style="display:flex;gap:12px;padding:8px"><div role="tab" aria-selected="true">Bibliografisk post</div><div role="tab" aria-selected="false">Materialer</div><div role="tab" aria-selected="false">Reservationer</div></div><div id="fanindhold">Post</div>`;
         const faner = [...fl.querySelectorAll('[role=tab]')];
         const vaelg = (f) => { faner.forEach(x => x.setAttribute('aria-selected', String(x === f))); fl.querySelector('#fanindhold').textContent = f.textContent; };
-        faner.forEach(f => f.onclick = () => { L('flyinfane:' + f.textContent); vaelg(f); if (!hentet) L('for-tidligt'); if (glider) klikUnderGlid = true; });
+        faner.forEach(f => f.onclick = () => { window.__tider.klik = window.__tider.klik || performance.now(); L('flyinfane:' + f.textContent); vaelg(f); if (!hentet) L('for-tidligt'); if (glider) klikUnderGlid = true; });
         window.__nulstil = (ms) => setTimeout(() => vaelg(faner[0]), ms);
         if (window.__ciceroNulstiller) setTimeout(() => vaelg(faner[0]), 350);   // evt.: Cicero vælger selv første fane, når posten er færdig
       }, 150);

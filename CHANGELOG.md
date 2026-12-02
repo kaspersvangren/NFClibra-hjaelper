@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.6.7
+- Klik på status: skiftet til Materialer kommer hurtigere. Udvidelsen spørger browseren, om postens glide-animation er færdig, og klikker lige når posten er landet, i stedet for at vente, til den har stået stille i 0,2 s. Det tjek bruges stadig, hvis animationen ikke kan ses.
+
 ## 0.6.6
 - Klik på status: udvidelsen venter nu, til posten er gledet helt ind og står stille, før den klikker på Materialer. Klikkede den, mens posten gled ind, skjulte Cicero fanens indhold, når posten var på plads – derfor den tomme fane. Står posten ikke stille inden for 4 sekunder, klikkes der ikke.
 

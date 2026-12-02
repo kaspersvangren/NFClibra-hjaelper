@@ -98,6 +98,20 @@ await p.evaluate(() => { window.log = []; new MutationObserver(() => document.qu
 await p.mouse.click(c.x, c.y); await w(2800);
 const log3 = await p.evaluate(() => window.log.slice());
 ok('Valgt fane kan ikke aflæses: præcis ét klik', log3.filter((x) => x === 'flyinfane:Materialer').length === 1, JSON.stringify(log3));
+// Posten glider med en browser-animation: klik lige når den lander
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
+await p.evaluate(() => { window.log = []; window.__waapiGlid = true; });
+await p.mouse.click(c.x, c.y); await w(2200);
+const g = await p.evaluate(() => ({ log: window.log.slice(), tider: window.__tider, synlig: getComputedStyle(document.querySelector('#fanindhold')).visibility }));
+const efter = Math.round(g.tider.klik - g.tider.slut);
+ok('Animation: ét klik, lige efter posten er landet (højst 100 ms), indholdet står', g.log.filter((x) => x === 'flyinfane:Materialer').length === 1 && !g.log.includes('klik-under-glid') && g.synlig === 'visible' && efter >= 10 && efter <= 100, efter + ' ms ' + JSON.stringify(g.log));
+// Uden synlig animation (stille-tjek): også inden for rimelig tid
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
+await p.evaluate(() => { window.log = []; });
+await p.mouse.click(c.x, c.y); await w(2600);
+const g2 = await p.evaluate(() => window.__tider);
+const efter2 = Math.round(g2.klik - g2.slut);
+ok('Uden animation: klik 0,2–0,35 s efter posten står stille', efter2 >= 180 && efter2 <= 350, efter2 + ' ms');
 // Posten bliver ved med at bevæge sig: intet klik
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 await p.evaluate(() => { window.log = []; window.__ryst = setInterval(() => { const fl = document.getElementById('flyin'); if (fl) fl.style.marginTop = (Date.now() % 7) + 'px'; }, 50); });
