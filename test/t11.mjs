@@ -22,7 +22,7 @@ const INFO = {
 let info = [], samtidige = 0, maks = 0;
 const b = await puppeteer.launch({ executablePath: await chromium.executablePath(), headless: 'shell', args: chromium.args });
 const p = await b.newPage(); await p.setViewport({ width: 1200, height: 700 });
-await p.evaluateOnNewDocument(`window.__billet = ${JSON.stringify(jwt)}; window.__materialTabel = true; window.__udenGlid = true;
+await p.evaluateOnNewDocument(`window.__billet = ${JSON.stringify(jwt)}; window.__materialTabel = true; window.__udenGlid = true; window.__toTabeller = ${process.env.TO ? 'true' : 'false'};
   window.__matEvents = []; addEventListener('nh-materialer', (e) => window.__matEvents.push(e.detail));` + side);
 await p.evaluateOnNewDocument(stub + `document.addEventListener('DOMContentLoaded', () => { ${src}\n });`);
 await p.setRequestInterception(true);
@@ -46,6 +46,7 @@ p.on('request', (r) => {
 });
 p.on('pageerror', (e) => console.log('SIDEFEJL', e.message));
 const w = (ms) => new Promise((r) => setTimeout(r, ms));
+console.log(process.env.TO ? '— Overskrifter og rækker i hver sin tabel (som Cicero) —' : '— Én tabel —');
 let fejl = 0; const ok = (n, c, i = '') => { console.log((c ? 'OK   ' : 'FEJL ') + n + (i ? '  — ' + i : '')); if (!c) fejl++; };
 
 async function aabn(f) {

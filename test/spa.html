@@ -163,8 +163,11 @@ function render() {
             const m = new XMLHttpRequest(); m.open('POST', '/FBS/rest/cloud/DK-715900/bibliographicrecord/fetchMaterialOnRecord');
             m.setRequestHeader('Authorization', 'Bearer ' + window.__billet); m.setRequestHeader('Content-Type', 'application/json');
             m.onload = () => { const liste = JSON.parse(m.responseText);
-              ind.innerHTML = '<table class="mat"><thead><tr><th>Materialenr.</th><th>Placering</th><th>Status</th><th>Låner</th></tr></thead><tbody>' +
-                liste.map(x => `<tr><td>${x.materialNumber}</td><td>${x.placement}</td><td>${x.materialState === 'LENDOUT' ? 'Udlånt' : 'Hjemme'}</td><td>${x.loanerName || ''}</td></tr>`).join('') + '</tbody></table>'; };
+              const hoved = '<thead><tr><th style="width:120px">Materialenr.</th><th style="width:260px">Placering</th><th style="width:80px">Status</th><th>Låner</th></tr></thead>';
+              const krop = '<tbody>' + liste.map(x => `<tr><td style="width:120px">${x.materialNumber}</td><td style="width:260px">${x.placement}</td><td style="width:80px">${x.materialState === 'LENDOUT' ? 'Udlånt' : 'Hjemme'}</td><td>${x.loanerName || ''}</td></tr>`).join('') + '</tbody>';
+              ind.innerHTML = window.__toTabeller   // som Cicero: overskrifterne i én tabel, rækkerne i en anden i et rulle-felt
+                ? `<table class="mat" style="table-layout:fixed;width:100%">${hoved}</table><div class="scroll-wrapper"><table class="mat" style="table-layout:fixed;width:100%">${krop}</table></div>`
+                : `<table class="mat">${hoved}${krop}</table>`; };
             m.send(JSON.stringify({ bibliographicRecordId: { value: tr.dataset.f, externalValue: '' }, searchBranchIds: [] }));
           } };
         faner.forEach(f => f.onclick = () => { window.__tider.klik = window.__tider.klik || performance.now(); L('flyinfane:' + f.textContent); vaelg(f); if (!hentet) L('for-tidligt'); if (glider) klikUnderGlid = true; });

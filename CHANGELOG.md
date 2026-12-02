@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.7.1
+- IMS-placering virker nu i Cicero, hvor overskrifterne står i én tabel og rækkerne i en anden (faste overskrifter over et rulle-felt). Udvidelsen finder kolonnen Placering ud fra placeringen på skærmen i stedet for at kræve, at de er i samme tabel.
+
 ## 0.7.0
 - Ny: IMS-placering på fanen Materialer. Under Placering står IMS-hyldeteksten (fx "↳ VO krimi/spænd Jeo - Ka", på lageret med hyldenummer). Musen over linjen viser IMS-placeringen og IMS-status (fx "På plads", "På lokalitet"). Kun materialer, der er med i IMS. Egen kontakt i opsætningen.
 - Opsætningens afsnit "Materialevalg" hedder nu "Katalog og materialevalg".

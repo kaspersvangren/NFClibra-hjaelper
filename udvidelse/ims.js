@@ -60,7 +60,6 @@
   const ord = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
   const HOVED = 'th, [role="columnheader"], mat-header-cell, .mat-mdc-header-cell';
   const CELLE = 'td, [role="cell"], [role="gridcell"], mat-cell, .mat-mdc-cell';
-  const TABEL = 'table, [role="table"], [role="grid"], mat-table, .mat-mdc-table';
 
   function placeringsHoveder() {
     return [...document.querySelectorAll(HOVED)].filter((h) => /^placering\b/.test(ord(h.textContent)) && h.textContent.length < 60 && NH.visible(h));
@@ -74,29 +73,37 @@
     return null;
   }
 
+  // Tager udgangspunkt i rækkerne (dem med et kendt materialenummer). Overskriften "Placering" findes ud fra
+  // placeringen på skærmen – den nærmeste ovenover – så det virker, også når Cicero har overskrifterne i en
+  // anden tabel end rækkerne (faste overskrifter over et rulle-felt).
   function opdater() {
     if (!NH.cfg.ims) return fjernAlle();
     if (!ider.size) return;
-    for (const h of placeringsHoveder()) {
-      const tabel = h.closest(TABEL);
-      if (!tabel) continue;
-      const hr = h.getBoundingClientRect(), cx = (hr.left + hr.right) / 2;
-      for (const row of tabel.querySelectorAll(NH.ROW_SEL)) {
-        if (row.querySelector(HOVED) || row.closest('thead')) continue;
-        const rr = row.getBoundingClientRect();
-        if (!rr.width || rr.bottom < 0 || rr.top > innerHeight) continue;   // kun synlige rækker
-        const mid = materialeId(row);
-        if (mid == null) continue;
-        const celle = [...row.querySelectorAll(CELLE)].find((c) => { const r = c.getBoundingClientRect(); return r.left <= cx && r.right >= cx; });
-        if (!celle) continue;
-        const gl = celle.querySelector('[data-nh-ims]');
-        const d = frisk(mid);
-        if (!d) { bestil(mid); continue; }
-        if (d.fejl || !d.aktiv || !d.hylde) { if (gl) gl.remove(); continue; }
-        if (gl && gl.dataset.nhIms === String(mid) && gl._ims === d) continue;
-        if (gl) gl.remove();
-        celle.appendChild(linje(mid, d));
+    const hoveder = placeringsHoveder().map((h) => ({ h, r: h.getBoundingClientRect() }));
+    if (!hoveder.length) return;
+    for (const row of document.querySelectorAll(NH.ROW_SEL)) {
+      if (row.querySelector(HOVED) || row.closest('thead')) continue;
+      const rr = row.getBoundingClientRect();
+      if (!rr.width || rr.bottom < 0 || rr.top > innerHeight) continue;   // kun synlige rækker
+      const mid = materialeId(row);
+      if (mid == null) continue;
+      let bedst = null;
+      for (const o of hoveder) {
+        const cx = (o.r.left + o.r.right) / 2;
+        if (o.r.bottom > rr.top + 2 || cx < rr.left || cx > rr.right) continue;
+        if (!bedst || o.r.bottom > bedst.r.bottom) bedst = o;
       }
+      if (!bedst) continue;
+      const cx = (bedst.r.left + bedst.r.right) / 2;
+      const celle = [...row.querySelectorAll(CELLE)].find((c) => { const r = c.getBoundingClientRect(); return r.left <= cx && r.right >= cx; });
+      if (!celle) continue;
+      const gl = celle.querySelector('[data-nh-ims]');
+      const d = frisk(mid);
+      if (!d) { bestil(mid); continue; }
+      if (d.fejl || !d.aktiv || !d.hylde) { if (gl) gl.remove(); continue; }
+      if (gl && gl.dataset.nhIms === String(mid) && gl._ims === d) continue;
+      if (gl) gl.remove();
+      celle.appendChild(linje(mid, d));
     }
   }
   function linje(mid, d) {
