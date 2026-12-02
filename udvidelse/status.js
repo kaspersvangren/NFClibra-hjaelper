@@ -1,9 +1,14 @@
 /*
- * Placeringer i Ciceros status-tooltip ("2 materiale(r) hjemme / 5 materiale(r) i alt"):
- * under Ciceros egne linjer tilføjes, hvor de hjemmeværende eksemplarer står –
- * først på den filial, man står på (øverst til højre i Cicero), derefter andre filialer.
- * Opslaget er det samme som beholdningen (beholdning.js / cicero-side.js): Ciceros eget login, kun læsning.
- * "Hjemme" pr. placering = eksemplarer minus udlånte (Ciceros svar har ikke mere end det pr. placering).
+ * Status i katalogets resultatliste ("2/5"):
+ *
+ * 1. Placeringer: når Ciceros status-tooltip ("2 materiale(r) hjemme / 5 materiale(r) i alt") dukker op,
+ *    skjules den, og udvidelsen viser sin egen kopi med samme udseende: Ciceros linjer + hvor de
+ *    hjemmeværende står – først den filial, man står på (øverst til højre i Cicero), derefter andre filialer.
+ *    Kopien lægges til venstre for status (dækker ikke rækkerne under musen) og holder sig inden for vinduet.
+ *    Opslaget er det samme som beholdningen: Ciceros eget login, kun læsning.
+ *    "Hjemme" pr. placering = eksemplarer minus udlånte (Ciceros svar har ikke mere pr. placering).
+ *
+ * 2. Klik på status: Cicero åbner posten som ved klik på rækken; udvidelsen skifter derefter til fanen Materialer.
  */
 (() => {
   'use strict';
@@ -12,15 +17,13 @@
   NH.status = true;
 
   const HJEMME = /(\d+)\s*materiale\(r\)\s*hjemme/i;
-  const MARK = 'data-nh-placeringer';
+  const STATUS = /^\s*[•·]?\s*\d+\s*\/\s*\d+\s*$/;
+  const CELLE = 'td, [role="cell"], [role="gridcell"], mat-cell, .mat-mdc-cell';
 
   // ---------- Hvilken filial står man på ----------
   let egenFilial = null;
   try { egenFilial = sessionStorage.getItem('nhEgenFilial'); } catch (_) {}
-  /**
-   * Ciceros top viser brugernavn og filial øverst til højre ("kassva / Hovedbiblioteket").
-   * Kendte filialnavne (fra placeringerne) foretrækkes; ellers den nederste tekstlinje i det hjørne.
-   */
+  /** Ciceros top viser brugernavn og filial øverst til højre; kendte filialnavne foretrækkes, ellers den nederste linje dér */
   function findFilial(kendte) {
     const linjer = [];
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -45,16 +48,24 @@
     return f || egenFilial;
   }
 
-  // ---------- Tooltip'en ----------
-  function overflade(el) {
-    return el.closest('.mdc-tooltip__surface, .mat-mdc-tooltip-surface, .mat-tooltip') || el;
+  // ---------- Udvidelsens egen tooltip ----------
+  const tip = NH.add('<div class="nh-status" role="tooltip" style="position:fixed;display:none;pointer-events:none;box-sizing:border-box"></div>');
+  let aktiv = null; // { surf, pane, timer }
+
+  function skjul() {
+    if (aktiv) {
+      clearInterval(aktiv.timer);
+      if (aktiv.pane) aktiv.pane.style.visibility = '';
+      aktiv = null;
+    }
+    tip.style.display = 'none';
   }
 
-  function linje(tekst, tal, klasse) {
+  function linje(tekst, tal, art) {
     const d = document.createElement('div');
-    d.style.whiteSpace = 'nowrap';
-    if (klasse === 'h') { d.style.cssText += 'font-weight:600;font-size:.88em;opacity:.7;margin-top:3px;'; d.textContent = tekst; return d; }
-    if (klasse === 'mut') { d.style.opacity = '.6'; d.textContent = tekst; return d; }
+    if (art === 'h') { d.style.cssText = 'font-weight:600;font-size:.88em;opacity:.7;margin-top:3px;'; d.textContent = tekst; return d; }
+    if (art === 'mut') { d.style.opacity = '.6'; d.textContent = tekst; return d; }
+    if (art === 'cicero') { d.textContent = tekst; return d; }
     d.append(tekst + ': ');
     const b = document.createElement('b');
     b.style.fontWeight = '600';
@@ -63,42 +74,11 @@
     return d;
   }
 
-  /**
-   * Cicero placerede tooltip'en, før linjerne kom til, så den kan rage ud over vinduet nu.
-   * Skub den ind (8 px fra kanten), bryd lange linjer, hvis den er bredere end vinduet,
-   * og læg den over rækken i stedet for under, hvis den går ud over bunden.
-   */
-  function tilpas(surf, rowRect) {
-    const pane = surf.closest('.cdk-overlay-pane') || surf.closest('.mat-mdc-tooltip, .mat-tooltip') || surf;
-    const M = 8;
-    pane.style.transform = '';
-    let r = surf.getBoundingClientRect();
-    if (r.width > innerWidth - 2 * M) {
-      surf.style.maxWidth = innerWidth - 2 * M + 'px';
-      surf.querySelectorAll('[' + MARK + '] div').forEach((d) => { d.style.whiteSpace = 'normal'; });
-      r = surf.getBoundingClientRect();
-    }
-    let dx = 0, dy = 0;
-    if (r.right > innerWidth - M) dx = innerWidth - M - r.right;
-    if (r.left + dx < M) dx = M - r.left;
-    if (rowRect) {
-      const overRaekken = r.top < rowRect.bottom && r.bottom > rowRect.top;
-      if (r.bottom > innerHeight - M || overRaekken) {
-        const op = rowRect.top - 4 - r.bottom;          // over rækken
-        const ned = rowRect.bottom + 4 - r.top;         // under rækken
-        if (r.top + op >= M) dy = op;
-        else if (r.bottom + ned <= innerHeight - M) dy = ned;
-        else dy = Math.max(M - r.top, innerHeight - M - r.bottom);
-      }
-    }
-    if (dx || dy) pane.style.transform = `translate(${Math.round(dx)}px, ${Math.round(dy)}px)`;
-  }
-
-  function skriv(surf, data, rowRect) {
+  function indhold(surf, data) {
     const hjemme = (data.placeringer || [])
       .map((p) => ({ ...p, hjemme: (p.eks || 0) - (p.udlaant || 0) }))
       .filter((p) => p.hjemme > 0 && p.placering);
-    if (!hjemme.length) return;
+    if (!hjemme.length) return null;
     const filialer = [...new Set((data.placeringer || []).map((p) => String(p.placering || '').split('/')[0]))];
     const egen = findFilial(filialer);
     const her = [], andre = [];
@@ -107,46 +87,100 @@
       if (egen && filial === egen) her.push({ navn: rest.join('/') || filial, n: p.hjemme });
       else andre.push({ navn: `${filial}${rest.length ? ' · ' + rest.join('/') : ''}`, n: p.hjemme });
     }
-    const boks = document.createElement('div');
-    boks.setAttribute(MARK, '');
-    boks.style.cssText = 'text-align:left;white-space:normal;';
+    const f = document.createDocumentFragment();
+    // Ciceros egne linjer, som de står
+    (surf.innerText || surf.textContent || '').split('\n').map((s) => s.trim()).filter(Boolean)
+      .forEach((s) => f.append(linje(s, 0, 'cicero')));
     const streg = document.createElement('div');
     streg.style.cssText = 'height:1px;background:currentColor;opacity:.2;margin:6px 0 4px;';
-    boks.append(streg);
+    f.append(streg);
     if (egen) {
-      boks.append(linje('Hjemme her', 0, 'h'));
-      if (her.length) her.forEach((x) => boks.append(linje(x.navn, x.n)));
-      else boks.append(linje('Ingen', 0, 'mut'));
+      f.append(linje('Hjemme her', 0, 'h'));
+      if (her.length) her.forEach((x) => f.append(linje(x.navn, x.n)));
+      else f.append(linje('Ingen', 0, 'mut'));
       if (andre.length) {
-        boks.append(linje('Andre filialer', 0, 'h'));
-        andre.forEach((x) => boks.append(linje(x.navn, x.n)));
+        f.append(linje('Andre filialer', 0, 'h'));
+        andre.forEach((x) => f.append(linje(x.navn, x.n)));
       }
     } else {
-      // Filialen kunne ikke aflæses: alle placeringer, med filialnavn
-      boks.append(linje('Hjemme', 0, 'h'));
-      andre.concat(her).forEach((x) => boks.append(linje(x.navn, x.n)));
+      f.append(linje('Hjemme', 0, 'h'));
+      andre.concat(her).forEach((x) => f.append(linje(x.navn, x.n)));
     }
-    if (!surf.isConnected || surf.querySelector('[' + MARK + ']')) return;
-    surf.style.maxWidth = 'none';
-    surf.append(boks);
-    tilpas(surf, rowRect);
+    return f;
+  }
+
+  /** Samme udseende som Ciceros tooltip */
+  function kopierUdseende(surf) {
+    const cs = getComputedStyle(surf);
+    const s = tip.style;
+    s.font = cs.font;
+    s.letterSpacing = cs.letterSpacing;
+    s.lineHeight = cs.lineHeight === 'normal' ? '1.45' : cs.lineHeight;
+    s.color = cs.color;
+    s.background = cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? cs.backgroundColor : '#e6e6e6';
+    s.padding = cs.padding && cs.padding !== '0px' ? cs.padding : '6px 10px';
+    s.borderRadius = cs.borderRadius && cs.borderRadius !== '0px' ? cs.borderRadius : '4px';
+    s.boxShadow = cs.boxShadow && cs.boxShadow !== 'none' ? cs.boxShadow : '0 2px 10px rgba(0,0,0,.3)';
+    s.textAlign = 'left';
+  }
+
+  /** Til venstre for status; ellers til højre; ellers under/over. Altid inden for vinduet. */
+  function placer(anker) {
+    const M = 8, G = 10;
+    tip.style.maxWidth = innerWidth - 2 * M + 'px';
+    tip.style.whiteSpace = 'nowrap';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    let w = tip.offsetWidth;
+    if (w > innerWidth - 2 * M) { tip.style.whiteSpace = 'normal'; w = tip.offsetWidth; }
+    const h = tip.offsetHeight;
+    const midt = anker.top + anker.height / 2 - h / 2;
+    const klemY = (y) => Math.max(M, Math.min(innerHeight - M - h, y));
+    const klemX = (x) => Math.max(M, Math.min(innerWidth - M - w, x));
+    let x, y;
+    if (anker.left - G - w >= M) { x = anker.left - G - w; y = klemY(midt); }
+    else if (anker.right + G + w <= innerWidth - M) { x = anker.right + G; y = klemY(midt); }
+    else {
+      x = klemX(anker.left);
+      y = anker.bottom + 6 + h <= innerHeight - M ? anker.bottom + 6 : klemY(anker.top - 6 - h);
+    }
+    tip.style.left = Math.round(x) + 'px';
+    tip.style.top = Math.round(y) + 'px';
   }
 
   async function nyTooltip(el) {
     if (!NH.cfg.placeringer) return;
-    const tekst = el.textContent || '';
-    const m = tekst.match(HJEMME);
+    const m = (el.textContent || '').match(HJEMME);
     if (!m || +m[1] === 0) return;
-    const surf = overflade(el);
-    if (surf.querySelector('[' + MARK + ']') || surf.__nhIgang) return;
-    // Rækken, musen står på, giver faustnummeret
-    const row = NH.mouse.x >= 0 ? NH.rowAt(NH.mouse.x, NH.mouse.y) : null;
+    const surf = el.closest('.mdc-tooltip__surface, .mat-mdc-tooltip-surface, .mat-tooltip') || el;
+    if (surf.__nhIgang || (aktiv && aktiv.surf === surf)) return;
+    // Rækken og cellen, musen står på, giver faustnummer og placering af tooltip'en
+    if (NH.mouse.x < 0) return;
+    const stak = NH.stack(NH.mouse.x, NH.mouse.y);
+    const row = NH.rowAt(NH.mouse.x, NH.mouse.y);
     const faust = row && NH.rowValues(row).faust[0];
     if (!faust) return;
+    const celle = stak.map((e) => e.closest && e.closest(CELLE)).find((c) => c && row.contains(c)) || row;
     surf.__nhIgang = true;
     const data = await NH.hentBeholdning(faust);
     surf.__nhIgang = false;
-    if (data && !data.fejl && surf.isConnected) skriv(surf, data, row.isConnected ? row.getBoundingClientRect() : null);
+    if (!data || data.fejl || !surf.isConnected) return;
+    const f = indhold(surf, data);
+    if (!f) return;
+    skjul();
+    tip.textContent = '';
+    kopierUdseende(surf);
+    tip.append(f);
+    tip.style.display = 'block';
+    placer((celle.isConnected ? celle : row).getBoundingClientRect());
+    const pane = surf.closest('.cdk-overlay-pane') || surf.closest('.mat-mdc-tooltip, .mat-tooltip') || surf;
+    pane.style.visibility = 'hidden';
+    // Væk igen, når Ciceros tooltip forsvinder (eller er på vej væk)
+    const timer = setInterval(() => {
+      const t = surf.closest('.mat-mdc-tooltip, .mat-tooltip');
+      if (!surf.isConnected || (t && /tooltip-hide/.test(t.className))) skjul();
+    }, 80);
+    aktiv = { surf, pane, timer };
   }
 
   // Ciceros tooltips ligger i CDK's overlay-lag; hold øje med, hvornår en dukker op
@@ -154,11 +188,62 @@
     for (const m of muts) {
       for (const n of m.addedNodes) {
         if (n.nodeType === 3) { if (n.parentElement && HJEMME.test(n.data)) nyTooltip(n.parentElement); continue; }
-        if (n.nodeType !== 1 || n.hasAttribute(MARK)) continue;
+        if (n.nodeType !== 1) continue;
         const kandidater = [n, ...n.querySelectorAll('.mdc-tooltip__surface, .mat-mdc-tooltip-surface, .mat-mdc-tooltip, .mat-tooltip')];
         for (const k of kandidater) if (HJEMME.test(k.textContent || '')) { nyTooltip(k); break; }
       }
       if (m.type === 'characterData' && m.target.parentElement && HJEMME.test(m.target.data)) nyTooltip(m.target.parentElement);
     }
   }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  addEventListener('scroll', skjul, { capture: true, passive: true });
+  addEventListener('blur', skjul);
+  NH.onCfg(() => { if (!NH.cfg.placeringer) skjul(); });
+
+  // ---------- Klik på status → posten på fanen Materialer ----------
+  const tekstAf = (el) => (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  /** Fanen "Materialer" i postens flyin – den fanegruppe, der også har "Bibliografisk post" (ikke katalogets egne faner) */
+  function materialerFane() {
+    for (const gruppe of document.querySelectorAll('[role="tablist"]')) {
+      const faner = [...gruppe.querySelectorAll('[role="tab"]')];
+      if (!faner.some((f) => tekstAf(f) === 'bibliografisk post')) continue;
+      const m = faner.find((f) => tekstAf(f) === 'materialer');
+      if (m && NH.visible(m)) return m;
+    }
+    return null;
+  }
+  /** Viser flyin'en netop den post (faustnummeret står i flyin'en uden for listen)? */
+  function flyinViser(faust, fane) {
+    for (let p = fane.parentElement; p && p !== document.body; p = p.parentElement) {
+      const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) if (n.data.trim() === faust && !n.parentElement.closest(NH.ROW_SEL)) return true;
+      if (p.querySelector(NH.ROW_SEL)) return false; // nået op til listen uden at finde posten
+    }
+    return false;
+  }
+  const valgt = (f) => f.getAttribute('aria-selected') === 'true' || /mdc-tab--active|mat-tab-label-active/.test(f.className);
+
+  document.addEventListener('click', (e) => {
+    if (!NH.cfg.statusKlik || e.button !== 0 || e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return;
+    const celle = e.target.closest && e.target.closest(CELLE);
+    if (!celle || !STATUS.test(celle.textContent || '')) return;
+    const row = celle.closest(NH.ROW_SEL);
+    const faust = row && NH.rowValues(row).faust[0];
+    if (!faust) return;
+    skjul();
+    // Cicero åbner selv posten (klik på rækken); udvidelsen venter på flyin'en og skifter fane
+    (async () => {
+      const fane = await NH.waitFor(() => { const f = materialerFane(); return f && flyinViser(faust, f) ? f : null; }, 5000);
+      if (!fane) return;
+      // Cicero kan selv vælge første fane, når posten er indlæst: bliv ved, til Materialer er valgt to gange i træk
+      let stabil = 0;
+      for (let i = 0; i < 10 && stabil < 2; i++) {
+        const f = materialerFane();
+        if (!f) return;
+        if (valgt(f)) stabil++;
+        else { stabil = 0; f.click(); }
+        await NH.sleep(250);
+      }
+    })();
+  }, true);
 })();

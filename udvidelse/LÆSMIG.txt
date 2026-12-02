@@ -1,4 +1,4 @@
-NFClibra-hjælper 0.6.1 – browserudvidelse til Cicero (Chrome og Edge)
+NFClibra-hjælper 0.6.2 – browserudvidelse til Cicero (Chrome og Edge)
 
 Kører kun på cicero.systematic.com og sandkassen cloud-education.nonprod.cicero-lms.com, og kun i browseren.
 Ændrer visningen af Cicero og giver genveje, QR-koder og skjulte CPR-numre. Den arbejder med det, der står
@@ -20,8 +20,10 @@ MUSEN
 MATERIALEVALG
 - Beholdning ved bestilling: når en post åbnes i materialevalgslisten, står Eks · Hjemme · Udlånt · Bestilt · Res
   ved Bestillingsoplysninger. Musen over "Eks" viser placeringerne. Hentes med Ciceros eget login (kun læsning).
-- Placeringer i status: i Ciceros status-tooltip (fx "2/5") står også, hvor de hjemmeværende står –
+- Placeringer i status: hold musen over status (fx "2/5"), så står også, hvor de hjemmeværende står –
   først "Hjemme her" (den filial, der står øverst til højre i Cicero), derefter andre filialer.
+  Vises til venstre for status.
+- Klik på status: posten åbner direkte på fanen Materialer.
   "Hjemme" pr. placering regnes som eksemplarer minus udlånte.
 
 PRIVATLIV

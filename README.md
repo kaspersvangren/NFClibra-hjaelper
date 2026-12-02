@@ -20,7 +20,8 @@ Kører kun på `cicero.systematic.com` og sandkassen `cloud-education.nonprod.ci
 **Materialevalg**
 - **Beholdning ved bestilling** – når en post åbnes i materialevalgslisten, står `Eks · Hjemme · Udlånt · Bestilt · Res` ved Bestillingsoplysninger. Musen over "Eks" viser placeringerne. Hentes med samme opslag som Ciceros egen post-flyin, med Ciceros eget login (adgangsbilletten forlader ikke Ciceros side). Kun læse-opslag.
 
-- **Placeringer i status** – i Ciceros status-tooltip (fx "2/5") står også, hvor de hjemmeværende står: først den filial, man står på, derefter andre filialer. Samme opslag og login som beholdningen. "Hjemme" pr. placering regnes som eksemplarer minus udlånte.
+- **Placeringer i status** – holder man musen over status (fx "2/5"), står Ciceros tooltip-tekst sammen med, hvor de hjemmeværende står: først den filial, man står på, derefter andre filialer. Vises til venstre for status. Samme opslag og login som beholdningen. "Hjemme" pr. placering regnes som eksemplarer minus udlånte.
+- **Klik på status** – åbner posten direkte på fanen Materialer.
 
 **Privatliv**
 - **Skjul CPR-numre** – prikker mens man taster i CPR-felter og Låner-feltet (så længe der kun er cifre), ellers `311210-****`. Hold øjet nede for at se hele nummeret. Det er en beskyttelse mod at blive kigget over skulderen, ikke en sikkerhedsfunktion.

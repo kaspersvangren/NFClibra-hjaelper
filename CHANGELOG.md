@@ -1,5 +1,9 @@
 # Ændringer
 
+## 0.6.2
+- Placeringerne vises nu i udvidelsens egen kopi af Ciceros status-tooltip (samme udseende; Ciceros skjules imens) i stedet for at flytte Ciceros. Den lægges til venstre for status, så den ikke dækker rækkerne under musen, og holder sig altid inden for vinduet. I 0.6.1 kunne Ciceros tooltip stadig rage ud over kanten.
+- Klik på status (fx "3/3") åbner posten direkte på fanen Materialer. Egen kontakt i opsætningen.
+
 ## 0.6.1
 - Status-tooltip'en med placeringer holder sig inden for vinduet: den skubbes ind fra højre kant, lange linjer brydes i et smalt vindue, og den lægges over rækken, hvis den ellers går ud over bunden.
 
