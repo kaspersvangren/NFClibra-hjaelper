@@ -221,6 +221,11 @@
     }
     return false;
   }
+  // Ciceros egne opslag (meldes af cicero-side.js): hvor mange er i gang, hvornår ændrede det sig, hvornår sås det sidste
+  const net = { igang: 0, t: 0, set: 0 };
+  window.addEventListener('nh-net', (e) => {
+    try { const d = JSON.parse(e.detail); net.igang = d.igang; net.t = Date.now(); if (d.igang > 0) net.set = Date.now(); } catch (_) {}
+  });
   const valgt = (f) => f.getAttribute('aria-selected') === 'true' || /mdc-tab--active|mat-tab-label-active/.test(f.className);
 
   document.addEventListener('click', (e) => {
@@ -231,13 +236,22 @@
     const faust = row && NH.rowValues(row).faust[0];
     if (!faust) return;
     skjul();
-    // Cicero åbner selv posten (klik på rækken). Udvidelsen klikker på Materialer én gang, så snart fanerne er der.
-    // Gentagne klik får Cicero til at indlæse fanen forfra (indholdet forsvinder), så der klikkes højst én gang mere –
-    // og kun hvis det tydeligt kan ses, at Cicero selv har valgt en anden fane bagefter.
+    // Cicero åbner selv posten (klik på rækken). Fanerne dukker op, før posten er færdighentet, og Cicero tegner
+    // fanens indhold forfra, når den er det – et tidligt klik giver en tom fane. Derfor ventes der, til Ciceros egne
+    // opslag er færdige (højst 3 s), og så klikkes der på Materialer én gang. Højst ét klik mere, og kun hvis det
+    // tydeligt kan ses, at Cicero selv har valgt en anden fane bagefter.
+    const klikTid = Date.now();
     (async () => {
       const fane = await NH.waitFor(() => { const f = materialerFane(); return f && flyinViser(faust, f) ? f : null; }, 5000);
       if (!fane) return;
-      if (!valgt(fane)) fane.click();
+      await NH.waitFor(() => {
+        const roligt = net.igang === 0 && Date.now() - net.t >= 120;
+        const hentet = net.set > klikTid || Date.now() - klikTid > 700; // ingen opslag set efter et øjeblik: posten var klar
+        return (roligt && hentet) || Date.now() - klikTid > 3000;
+      }, 3200);
+      const f0 = materialerFane();
+      if (!f0) return;
+      if (!valgt(f0)) f0.click();
       const kanSes = () => { const f = materialerFane(); return f && [...f.parentElement.querySelectorAll('[role="tab"]')].some(valgt); };
       const t0 = Date.now();
       while (Date.now() - t0 < 1500) {

@@ -136,16 +136,23 @@ function render() {
     document.querySelectorAll('tbody tr').forEach(tr => tr.onclick = () => {
       L('aabn-post:' + tr.dataset.f);
       const fl = document.getElementById('flyin');
-      setTimeout(() => {   // posten indlæses
+      // Cicero henter posten; når svaret kommer, tegnes fanens indhold forfra – en fane valgt før det, står tom
+      let hentet = false;
+      const x = new XMLHttpRequest(); x.open('POST', '/FBS/rest/cloud/DK-715900/bibliographicrecord/bibliographicRecordDetails');
+      x.setRequestHeader('Authorization', 'Bearer ' + window.__billet); x.setRequestHeader('Content-Type', 'application/json');
+      x.onload = () => { hentet = true; const v = fl.querySelector('[role=tab][aria-selected=true]'); const ind = fl.querySelector('#fanindhold');
+        if (v && ind && v !== fl.querySelector('[role=tab]')) ind.textContent = ''; };
+      x.send(JSON.stringify({ bibliographicRecordId: { value: tr.dataset.f, externalValue: '' }, marc21: null, searchBranchIds: [] }));
+      setTimeout(() => {   // fanerne vises, før posten er færdighentet
         fl.style.display = 'block';
         fl.innerHTML = `<div style="background:#1565c0;color:#fff;padding:10px"><b>${tr.cells[0].textContent}</b> Faust-nr. <span class="chip">${tr.dataset.f}</span></div>
           <div role="tablist" style="display:flex;gap:12px;padding:8px"><div role="tab" aria-selected="true">Bibliografisk post</div><div role="tab" aria-selected="false">Materialer</div><div role="tab" aria-selected="false">Reservationer</div></div><div id="fanindhold">Post</div>`;
         const faner = [...fl.querySelectorAll('[role=tab]')];
         const vaelg = (f) => { faner.forEach(x => x.setAttribute('aria-selected', String(x === f))); fl.querySelector('#fanindhold').textContent = f.textContent; };
-        faner.forEach(f => f.onclick = () => { L('flyinfane:' + f.textContent); vaelg(f); });
+        faner.forEach(f => f.onclick = () => { L('flyinfane:' + f.textContent); vaelg(f); if (!hentet) L('for-tidligt'); });
         window.__nulstil = (ms) => setTimeout(() => vaelg(faner[0]), ms);
         if (window.__ciceroNulstiller) setTimeout(() => vaelg(faner[0]), 350);   // evt.: Cicero vælger selv første fane, når posten er færdig
-      }, 300);
+      }, 150);
     });
   } else if (p === '/accession/material-selection') {
     // Efterligning af Materialevalg: Cicero laver selv opslag med sin adgangsbillet (window.__billet)

@@ -34,6 +34,19 @@
     } catch (_) {}
     return open.apply(this, arguments);
   };
+  // Hvor mange af Ciceros egne opslag er i gang? (bruges til at vente, til en post er færdighentet)
+  let igang = 0;
+  const meld = () => window.dispatchEvent(new CustomEvent('nh-net', { detail: JSON.stringify({ igang, t: Date.now() }) }));
+  X.send = function () {
+    try {
+      if (!this.__nhEgen && /\/FBS\/rest\//.test(this.__nhUrl || '')) {
+        igang++; meld();
+        this.addEventListener('loadend', () => { igang = Math.max(0, igang - 1); meld(); }, { once: true });
+      }
+    } catch (_) {}
+    return send.apply(this, arguments);
+  };
+
   X.setRequestHeader = function (k, v) {
     try {
       if (!this.__nhEgen && /^authorization$/i.test(k) && /^Bearer\s/.test(v) && /\/FBS\/rest\//.test(this.__nhUrl || '')) {

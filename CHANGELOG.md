@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.6.4
+- Klik på status: udvidelsen venter, til Cicero er færdig med at hente posten (højst 3 s), før den klikker på Materialer. Fanerne vises, før posten er hentet, og Cicero tegner fanens indhold forfra bagefter – et tidligt klik gav en tom fane.
+
 ## 0.6.3
 - Klik på status: udvidelsen klikker på fanen Materialer én gang, så snart postens faner er der. I 0.6.2 klikkede den flere gange, så Cicero indlæste fanen forfra, og indholdet forsvandt. Højst ét klik mere, og kun hvis Cicero tydeligt selv skifter tilbage til en anden fane.
 
