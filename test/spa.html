@@ -110,6 +110,27 @@ function render() {
     const li = document.getElementById('resl');
     li.addEventListener('input', () => { window.attrVedInput = li.getAttribute('data-nh-cpr'); });
     li.addEventListener('keyup', (e) => { if (e.key === 'Enter') setTimeout(() => { li.value = 'Test Testesen'; }, 200); });
+  } else if (p === '/katalog-status') {
+    // Efterligning af katalogets resultatliste med Ciceros status-tooltip (mat-tooltip i CDK-overlay)
+    const cicero = (url) => { const x = new XMLHttpRequest(); x.open('GET', url); x.setRequestHeader('Authorization', 'Bearer ' + window.__billet); x.send(); };
+    cicero('/FBS/rest/cloud/DK-715900/catalogue/search');
+    const filial = new URLSearchParams(location.search).get('filial');
+    const R = [['Bog A', '111111111', 2, 5], ['Bog B', '222222222', 1, 4], ['Bog C', '333333333', 0, 3]];
+    main.innerHTML = (filial === 'ingen' ? '' : `<div id="top" style="position:fixed;right:24px;top:14px;line-height:1.2"><div style="font-weight:700">kassva</div><div id="fil">${filial || 'Hovedbiblioteket'}</div></div>`) +
+      '<table style="margin-top:80px"><thead><tr><th>Titel</th><th>Faust-nr.</th><th>Status</th></tr></thead><tbody>' +
+      R.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="st" data-h="${r[2]}" data-t="${r[3]}">• ${r[2]}/${r[3]}</td></tr>`).join('') + '</tbody></table>' +
+      '<div class="cdk-overlay-container" style="position:fixed;inset:0;pointer-events:none"></div>';
+    const ov = document.querySelector('.cdk-overlay-container');
+    let t = 0;
+    document.querySelectorAll('td.st').forEach(td => {
+      td.onmouseenter = () => { t = setTimeout(() => {
+        const r = td.getBoundingClientRect();
+        ov.innerHTML = `<div class="cdk-overlay-pane" style="position:absolute;left:${r.left}px;top:${r.bottom + 6}px"><div class="mat-mdc-tooltip"><div class="mdc-tooltip__surface mat-mdc-tooltip-surface" style="max-width:200px;white-space:pre-line;background:#e6e6e6;color:#1e1e1e;padding:6px 10px;border-radius:4px;font:14px Arial"></div></div></div>`;
+        // Angular sætter teksten lidt efter, at elementet er indsat
+        setTimeout(() => { ov.querySelector('.mdc-tooltip__surface').textContent = `${td.dataset.h} materiale(r) hjemme\n${td.dataset.t} materiale(r) i alt`; }, 20);
+      }, 200); };
+      td.onmouseleave = () => { clearTimeout(t); ov.innerHTML = ''; };
+    });
   } else if (p === '/accession/material-selection') {
     // Efterligning af Materialevalg: Cicero laver selv opslag med sin adgangsbillet (window.__billet)
     const cicero = (url, body) => { const x = new XMLHttpRequest(); x.open(body ? 'POST' : 'GET', url);

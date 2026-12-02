@@ -35,6 +35,8 @@
     });
   }
 
+  NH.hentBeholdning = hent; // bruges også af status.js
+
   // ---------- Find panelet ----------
   const ord = (s) => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
   function overskrift() {
