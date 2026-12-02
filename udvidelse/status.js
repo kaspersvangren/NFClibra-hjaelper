@@ -226,6 +226,18 @@
   window.addEventListener('nh-net', (e) => {
     try { const d = JSON.parse(e.detail); net.igang = d.igang; net.t = Date.now(); if (d.igang > 0) net.set = Date.now(); } catch (_) {}
   });
+  // Tryk ned, slip og klik midt på elementet – som når man selv klikker
+  const museklik = (el) => {
+    const r = el.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, composed: true, view: window, button: 0, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+    const P = window.PointerEvent || MouseEvent;
+    el.dispatchEvent(new P('pointerdown', { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true, buttons: 1 }));
+    el.dispatchEvent(new MouseEvent('mousedown', { ...o, buttons: 1 }));
+    try { el.focus({ preventScroll: true }); } catch (_) {}
+    el.dispatchEvent(new P('pointerup', { ...o, pointerId: 1, pointerType: 'mouse', isPrimary: true, buttons: 0 }));
+    el.dispatchEvent(new MouseEvent('mouseup', { ...o, buttons: 0 }));
+    el.dispatchEvent(new MouseEvent('click', { ...o, buttons: 0, detail: 1 }));
+  };
   const valgt = (f) => f.getAttribute('aria-selected') === 'true' || /mdc-tab--active|mat-tab-label-active/.test(f.className);
 
   document.addEventListener('click', (e) => {
@@ -238,8 +250,7 @@
     skjul();
     // Cicero åbner selv posten (klik på rækken). Fanerne dukker op, før posten er færdighentet, og Cicero tegner
     // fanens indhold forfra, når den er det – et tidligt klik giver en tom fane. Derfor ventes der, til Ciceros egne
-    // opslag er færdige (højst 3 s), og så klikkes der på Materialer én gang. Højst ét klik mere, og kun hvis det
-    // tydeligt kan ses, at Cicero selv har valgt en anden fane bagefter.
+    // opslag er færdige (højst 3 s), og så klikkes der på Materialer præcis én gang, som et rigtigt museklik.
     const klikTid = Date.now();
     (async () => {
       const fane = await NH.waitFor(() => { const f = materialerFane(); return f && flyinViser(faust, f) ? f : null; }, 5000);
@@ -250,16 +261,7 @@
         return (roligt && hentet) || Date.now() - klikTid > 3000;
       }, 3200);
       const f0 = materialerFane();
-      if (!f0) return;
-      if (!valgt(f0)) f0.click();
-      const kanSes = () => { const f = materialerFane(); return f && [...f.parentElement.querySelectorAll('[role="tab"]')].some(valgt); };
-      const t0 = Date.now();
-      while (Date.now() - t0 < 1500) {
-        await NH.sleep(150);
-        const f = materialerFane();
-        if (!f || !kanSes()) return;          // kan ikke aflæse valgt fane: gør ikke mere
-        if (!valgt(f)) { f.click(); return; } // Cicero skiftede selv tilbage: ét klik mere, og så stop
-      }
+      if (f0 && !valgt(f0)) museklik(f0);
     })();
   }, true);
 })();

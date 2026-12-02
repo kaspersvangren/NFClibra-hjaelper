@@ -78,11 +78,12 @@ await p.setViewport({ width: 1200, height: 700 });
 // Klik på status → posten på fanen Materialer
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 const c = await celle('222222222');
-await p.evaluate(() => { window.log = []; });
+await p.evaluate(() => { window.log = []; window.hænd = []; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest('#flyin [role=tab]')) window.hænd.push(t); }, true); });
 await p.mouse.click(c.x, c.y); await w(1800);
-let st = await p.evaluate(() => ({ log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent, indhold: document.querySelector('#fanindhold')?.textContent }));
+let st = await p.evaluate(() => ({ hænd: window.hænd.join(','), log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent, indhold: document.querySelector('#fanindhold')?.textContent }));
 ok('Klik på status: posten på fanen Materialer, ét klik, efter posten er hentet – indholdet står', st.valgt === 'Materialer' && st.indhold === 'Materialer' && !st.log.includes('for-tidligt') && st.log.filter((x) => x === 'flyinfane:Materialer').length === 1, JSON.stringify(st));
-// Hvis Cicero selv vælger første fane bagefter: højst ét klik mere
+ok('Klikket er et helt museklik: tryk ned, slip, klik', st.hænd === 'pointerdown,mousedown,pointerup,mouseup,click', st.hænd);
+// Hvis Cicero selv vælger første fane bagefter: udvidelsen klikker ikke igen
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 await p.evaluate(() => { window.log = []; });
 await p.mouse.click(c.x, c.y);
@@ -90,7 +91,7 @@ await p.waitForFunction(() => window.log.includes('flyinfane:Materialer'), { tim
 await p.evaluate(() => window.__nulstil(100));   // Cicero vælger selv første fane lige efter udvidelsens klik
 await w(1500);
 st = await p.evaluate(() => ({ log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent }));
-ok('Cicero skifter selv tilbage efter klikket: ét klik mere, i alt to', st.valgt === 'Materialer' && st.log.filter((x) => x === 'flyinfane:Materialer').length === 2, JSON.stringify(st));
+ok('Cicero skifter selv tilbage efter klikket: intet ekstra klik', st.log.filter((x) => x === 'flyinfane:Materialer').length === 1, JSON.stringify(st));
 // Faner uden aflæselig valgt-tilstand: kun ét klik, aldrig flere
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 await p.evaluate(() => { window.log = []; new MutationObserver(() => document.querySelectorAll('#flyin [role=tab][aria-selected]').forEach((f) => f.removeAttribute('aria-selected'))).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected'] }); });

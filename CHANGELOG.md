@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.6.5
+- Klik på status: udvidelsen klikker på Materialer præcis én gang og aldrig igen (før kunne den klikke en ekstra gang, mens Cicero byggede fanerne om). Klikket sendes som et helt museklik – tryk ned, slip, klik – ligesom når man selv klikker.
+
 ## 0.6.4
 - Klik på status: udvidelsen venter, til Cicero er færdig med at hente posten (højst 3 s), før den klikker på Materialer. Fanerne vises, før posten er hentet, og Cicero tegner fanens indhold forfra bagefter – et tidligt klik gav en tom fane.
 
