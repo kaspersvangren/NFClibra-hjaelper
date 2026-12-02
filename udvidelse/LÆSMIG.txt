@@ -1,4 +1,4 @@
-NFClibra-hjælper 0.6.7 – browserudvidelse til Cicero (Chrome og Edge)
+NFClibra-hjælper 0.7.0 – browserudvidelse til Cicero (Chrome og Edge)
 
 Kører kun på cicero.systematic.com og sandkassen cloud-education.nonprod.cicero-lms.com, og kun i browseren.
 Ændrer visningen af Cicero og giver genveje, QR-koder og skjulte CPR-numre. Den arbejder med det, der står
@@ -17,14 +17,16 @@ MUSEN
 - QR ved CQL-linjen: hold musen over Ciceros "CQL:"-linje → QR-knap → klik. Hele søgningen med filtre; kun bai=… er taget fra.
 - Store forsider: hold musen over en lille forside.
 
-MATERIALEVALG
+KATALOG OG MATERIALEVALG
 - Beholdning ved bestilling: når en post åbnes i materialevalgslisten, står Eks · Hjemme · Udlånt · Bestilt · Res
   ved Bestillingsoplysninger. Musen over "Eks" viser placeringerne. Hentes med Ciceros eget login (kun læsning).
 - Placeringer i status: hold musen over status (fx "2/5"), så står også, hvor de hjemmeværende står –
   først "Hjemme her" (den filial, der står øverst til højre i Cicero), derefter andre filialer.
-  Vises til venstre for status.
+  Vises til venstre for status. "Hjemme" pr. placering regnes som eksemplarer minus udlånte.
 - Klik på status: posten åbner direkte på fanen Materialer.
-  "Hjemme" pr. placering regnes som eksemplarer minus udlånte.
+- IMS-placering: på fanen Materialer står IMS-hyldeteksten under Placering (fx "↳ VO krimi/spænd Jeo - Ka").
+  Musen over linjen viser IMS-placeringen og IMS-status. Kun materialer, der er med i IMS.
+  Slås op med Ciceros eget login (kun læsning), kun synlige rækker, højst 3 ad gangen.
 
 PRIVATLIV
 - Skjul CPR-numre (for den, der kigger over skulderen – det er ikke en sikkerhedsfunktion):

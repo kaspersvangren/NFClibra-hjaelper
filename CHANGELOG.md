@@ -1,5 +1,9 @@
 # Ændringer
 
+## 0.7.0
+- Ny: IMS-placering på fanen Materialer. Under Placering står IMS-hyldeteksten (fx "↳ VO krimi/spænd Jeo - Ka", på lageret med hyldenummer). Musen over linjen viser IMS-placeringen og IMS-status (fx "På plads", "På lokalitet"). Kun materialer, der er med i IMS. Egen kontakt i opsætningen.
+- Opsætningens afsnit "Materialevalg" hedder nu "Katalog og materialevalg".
+
 ## 0.6.7
 - Klik på status: skiftet til Materialer kommer hurtigere. Udvidelsen spørger browseren, om postens glide-animation er færdig, og klikker lige når posten er landet, i stedet for at vente, til den har stået stille i 0,2 s. Det tjek bruges stadig, hvis animationen ikke kan ses.
 

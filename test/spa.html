@@ -157,7 +157,16 @@ function render() {
         fl.innerHTML = `<div style="background:#1565c0;color:#fff;padding:10px"><b>${tr.cells[0].textContent}</b> Faust-nr. <span class="chip">${tr.dataset.f}</span></div>
           <div role="tablist" style="display:flex;gap:12px;padding:8px"><div role="tab" aria-selected="true">Bibliografisk post</div><div role="tab" aria-selected="false">Materialer</div><div role="tab" aria-selected="false">Reservationer</div></div><div id="fanindhold">Post</div>`;
         const faner = [...fl.querySelectorAll('[role=tab]')];
-        const vaelg = (f) => { faner.forEach(x => x.setAttribute('aria-selected', String(x === f))); fl.querySelector('#fanindhold').textContent = f.textContent; };
+        const vaelg = (f) => { faner.forEach(x => x.setAttribute('aria-selected', String(x === f))); const ind = fl.querySelector('#fanindhold'); ind.textContent = f.textContent;
+          // (kun i IMS-testen) Materialer: Cicero henter materialelisten og viser den som tabel
+          if (window.__materialTabel && f.textContent === 'Materialer') {
+            const m = new XMLHttpRequest(); m.open('POST', '/FBS/rest/cloud/DK-715900/bibliographicrecord/fetchMaterialOnRecord');
+            m.setRequestHeader('Authorization', 'Bearer ' + window.__billet); m.setRequestHeader('Content-Type', 'application/json');
+            m.onload = () => { const liste = JSON.parse(m.responseText);
+              ind.innerHTML = '<table class="mat"><thead><tr><th>Materialenr.</th><th>Placering</th><th>Status</th><th>Låner</th></tr></thead><tbody>' +
+                liste.map(x => `<tr><td>${x.materialNumber}</td><td>${x.placement}</td><td>${x.materialState === 'LENDOUT' ? 'Udlånt' : 'Hjemme'}</td><td>${x.loanerName || ''}</td></tr>`).join('') + '</tbody></table>'; };
+            m.send(JSON.stringify({ bibliographicRecordId: { value: tr.dataset.f, externalValue: '' }, searchBranchIds: [] }));
+          } };
         faner.forEach(f => f.onclick = () => { window.__tider.klik = window.__tider.klik || performance.now(); L('flyinfane:' + f.textContent); vaelg(f); if (!hentet) L('for-tidligt'); if (glider) klikUnderGlid = true; });
         window.__nulstil = (ms) => setTimeout(() => vaelg(faner[0]), ms);
         if (window.__ciceroNulstiller) setTimeout(() => vaelg(faner[0]), 350);   // evt.: Cicero vælger selv første fane, når posten er færdig

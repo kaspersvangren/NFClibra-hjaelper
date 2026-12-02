@@ -7,6 +7,10 @@
  *
  * Udvidelsens øvrige del beder om beholdning for et faustnummer med en hændelse
  * og får kun tallene og placeringerne tilbage – aldrig billetten.
+ *
+ * IMS: når Cicero henter materialelisten på en post (fetchMaterialOnRecord), sendes kun
+ * materialenummer → internt id videre (ingen lånerdata). Udvidelsen kan så bede om et materiales
+ * IMS-oplysninger og får kun hyldetekst, IMS-placering og status tilbage.
  */
 (() => {
   'use strict';
@@ -42,10 +46,22 @@
       if (!this.__nhEgen && /\/FBS\/rest\//.test(this.__nhUrl || '')) {
         igang++; meld();
         this.addEventListener('loadend', () => { igang = Math.max(0, igang - 1); meld(); }, { once: true });
+        if (/\/bibliographicrecord\/fetchMaterialOnRecord/.test(this.__nhUrl)) this.addEventListener('load', materialliste, { once: true });
       }
     } catch (_) {}
     return send.apply(this, arguments);
   };
+
+  // Materialenummer → internt id fra Ciceros egen materialeliste. Kun de to felter sendes videre.
+  function materialliste() {
+    try {
+      if (this.status !== 200) return;
+      const data = this.responseType === 'json' ? this.response : JSON.parse(this.responseText);
+      const par = (Array.isArray(data) ? data : []).map((m) => [String(m.materialNumber || ''), m.materialId && m.materialId.id])
+        .filter(([nr, id]) => nr && Number.isFinite(id));
+      if (par.length) window.dispatchEvent(new CustomEvent('nh-materialer', { detail: JSON.stringify(par) }));
+    } catch (_) {}
+  }
 
   X.setRequestHeader = function (k, v) {
     try {
@@ -68,17 +84,17 @@
     });
   }
 
-  function post(url, body, auth) {
+  function post(url, body, auth, metode = 'POST') {
     return new Promise((res) => {
       const x = new XMLHttpRequest();
       x.__nhEgen = true;
-      open.call(x, 'POST', url);
+      open.call(x, metode, url);
       setHeader.call(x, 'Accept', 'application/json, text/plain, */*');
-      setHeader.call(x, 'Content-Type', 'application/json');
+      if (body != null) setHeader.call(x, 'Content-Type', 'application/json');
       setHeader.call(x, 'Authorization', auth);
       x.onload = () => res({ status: x.status, text: x.responseText });
       x.onerror = () => res({ status: 0, text: '' });
-      send.call(x, JSON.stringify(body));
+      send.call(x, body != null ? JSON.stringify(body) : null);
     });
   }
 
@@ -109,5 +125,29 @@
     if (!d || !/^\d{6,12}$/.test(String(d.faust))) return;
     beholdning(String(d.faust)).then((svar) =>
       window.dispatchEvent(new CustomEvent('nh-beholdning-svar', { detail: JSON.stringify({ id: d.id, faust: d.faust, ...svar }) })));
+  });
+
+  async function ims(mid) {
+    if (!agency) return { fejl: 'ukendt bibliotek' };
+    for (let forsoeg = 0; forsoeg < 2; forsoeg++) {
+      const auth = await frisBillet(forsoeg ? 10000 : 4000);
+      if (!auth) return { fejl: 'intet login' };
+      const r = await post(`/FBS/rest/cloud/${agency}/material/materialinfo/${mid}`, null, auth, 'GET');
+      if (r.status === 401 || r.status === 403) { if (billet === auth) billet = null; continue; }
+      if (r.status !== 200) return { fejl: 'HTTP ' + r.status };
+      try {
+        const l = JSON.parse(r.text).materialLogisticsInformation || {};
+        return { aktiv: !!l.materialLogisticsIntegrationEnabled, hylde: l.placementText || '', sted: l.locationNames || '', status: l.statusText || '' };
+      } catch (_) { return { fejl: 'uventet svar' }; }
+    }
+    return { fejl: 'intet login' };
+  }
+
+  window.addEventListener('nh-ims-hent', (e) => {
+    let d;
+    try { d = JSON.parse(e.detail); } catch (_) { return; }
+    if (!d || !/^\d{1,15}$/.test(String(d.mid))) return;
+    ims(String(d.mid)).then((svar) =>
+      window.dispatchEvent(new CustomEvent('nh-ims-svar', { detail: JSON.stringify({ id: d.id, mid: d.mid, ...svar }) })));
   });
 })();

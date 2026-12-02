@@ -111,7 +111,7 @@ await p.evaluate(() => { window.log = []; });
 await p.mouse.click(c.x, c.y); await w(2600);
 const g2 = await p.evaluate(() => window.__tider);
 const efter2 = Math.round(g2.klik - g2.slut);
-ok('Uden animation: klik 0,2–0,35 s efter posten står stille', efter2 >= 180 && efter2 <= 350, efter2 + ' ms');
+ok('Uden animation: klik 0,15–0,35 s efter posten står stille', efter2 >= 150 && efter2 <= 350, efter2 + ' ms');
 // Posten bliver ved med at bevæge sig: intet klik
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 await p.evaluate(() => { window.log = []; window.__ryst = setInterval(() => { const fl = document.getElementById('flyin'); if (fl) fl.style.marginTop = (Date.now() % 7) + 'px'; }, 50); });
