@@ -248,18 +248,27 @@
     const faust = row && NH.rowValues(row).faust[0];
     if (!faust) return;
     skjul();
-    // Cicero åbner selv posten (klik på rækken). Fanerne dukker op, før posten er færdighentet, og Cicero tegner
-    // fanens indhold forfra, når den er det – et tidligt klik giver en tom fane. Derfor ventes der, til Ciceros egne
-    // opslag er færdige (højst 3 s), og så klikkes der på Materialer præcis én gang, som et rigtigt museklik.
+    // Cicero åbner selv posten (klik på rækken). Posten glider ind fra højre, og fanerne dukker op, før den er
+    // færdighentet. Klikkes der, mens posten glider, skjuler Cicero fanens indhold, når den er på plads; klikkes der,
+    // før posten er hentet, tegnes indholdet forfra. Derfor ventes der, til posten har stået stille et øjeblik og
+    // Ciceros egne opslag er færdige – og så klikkes der på Materialer præcis én gang, som et rigtigt museklik.
+    // Står posten ikke stille inden for 4 s, klikkes der slet ikke.
     const klikTid = Date.now();
     (async () => {
       const fane = await NH.waitFor(() => { const f = materialerFane(); return f && flyinViser(faust, f) ? f : null; }, 5000);
       if (!fane) return;
+      let pos = '', siden = Date.now(), stille = false;
       await NH.waitFor(() => {
+        const f = materialerFane();
+        if (!f) return false;
+        const r = f.getBoundingClientRect(), p = Math.round(r.left) + ',' + Math.round(r.top);
+        if (p !== pos) { pos = p; siden = Date.now(); }
+        stille = Date.now() - siden >= 200;
         const roligt = net.igang === 0 && Date.now() - net.t >= 120;
         const hentet = net.set > klikTid || Date.now() - klikTid > 700; // ingen opslag set efter et øjeblik: posten var klar
-        return (roligt && hentet) || Date.now() - klikTid > 3000;
-      }, 3200);
+        return stille && ((roligt && hentet) || Date.now() - klikTid > 3000);
+      }, 4000);
+      if (!stille) return;
       const f0 = materialerFane();
       if (f0 && !valgt(f0)) museklik(f0);
     })();

@@ -79,9 +79,9 @@ await p.setViewport({ width: 1200, height: 700 });
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 const c = await celle('222222222');
 await p.evaluate(() => { window.log = []; window.hænd = []; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) document.addEventListener(t, (e) => { if (e.target.closest && e.target.closest('#flyin [role=tab]')) window.hænd.push(t); }, true); });
-await p.mouse.click(c.x, c.y); await w(1800);
-let st = await p.evaluate(() => ({ hænd: window.hænd.join(','), log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent, indhold: document.querySelector('#fanindhold')?.textContent }));
-ok('Klik på status: posten på fanen Materialer, ét klik, efter posten er hentet – indholdet står', st.valgt === 'Materialer' && st.indhold === 'Materialer' && !st.log.includes('for-tidligt') && st.log.filter((x) => x === 'flyinfane:Materialer').length === 1, JSON.stringify(st));
+await p.mouse.click(c.x, c.y); await w(2600);
+let st = await p.evaluate(() => ({ synlig: getComputedStyle(document.querySelector('#fanindhold')).visibility, hænd: window.hænd.join(','), log: window.log.slice(), valgt: [...document.querySelectorAll('#flyin [role=tab]')].find((f) => f.getAttribute('aria-selected') === 'true')?.textContent, indhold: document.querySelector('#fanindhold')?.textContent }));
+ok('Klik på status: posten på fanen Materialer, ét klik, efter posten er hentet – indholdet står', st.valgt === 'Materialer' && st.indhold === 'Materialer' && st.synlig === 'visible' && !st.log.includes('for-tidligt') && !st.log.includes('klik-under-glid') && st.log.filter((x) => x === 'flyinfane:Materialer').length === 1, JSON.stringify(st));
 ok('Klikket er et helt museklik: tryk ned, slip, klik', st.hænd === 'pointerdown,mousedown,pointerup,mouseup,click', st.hænd);
 // Hvis Cicero selv vælger første fane bagefter: udvidelsen klikker ikke igen
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
@@ -95,9 +95,15 @@ ok('Cicero skifter selv tilbage efter klikket: intet ekstra klik', st.log.filter
 // Faner uden aflæselig valgt-tilstand: kun ét klik, aldrig flere
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 await p.evaluate(() => { window.log = []; new MutationObserver(() => document.querySelectorAll('#flyin [role=tab][aria-selected]').forEach((f) => f.removeAttribute('aria-selected'))).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-selected'] }); });
-await p.mouse.click(c.x, c.y); await w(2200);
+await p.mouse.click(c.x, c.y); await w(2800);
 const log3 = await p.evaluate(() => window.log.slice());
 ok('Valgt fane kan ikke aflæses: præcis ét klik', log3.filter((x) => x === 'flyinfane:Materialer').length === 1, JSON.stringify(log3));
+// Posten bliver ved med at bevæge sig: intet klik
+await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
+await p.evaluate(() => { window.log = []; window.__ryst = setInterval(() => { const fl = document.getElementById('flyin'); if (fl) fl.style.marginTop = (Date.now() % 7) + 'px'; }, 50); });
+await p.mouse.click(c.x, c.y); await w(5500);
+const log4 = await p.evaluate(() => { clearInterval(window.__ryst); return window.log.slice(); });
+ok('Posten står aldrig stille: intet klik', !log4.includes('flyinfane:Materialer'), JSON.stringify(log4));
 ok('Katalogets egen fane "Materialer" røres ikke', !st.log.some((x) => x.startsWith('katalogfane')) && !log3.some((x) => x.startsWith('katalogfane')));
 await p.goto('https://cicero.systematic.com/katalog-status'); await w(300);
 await p.click('tr[data-f="111111111"] td:first-child'); await w(1500);

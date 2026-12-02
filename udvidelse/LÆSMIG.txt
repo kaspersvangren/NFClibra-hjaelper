@@ -1,4 +1,4 @@
-NFClibra-hjælper 0.6.5 – browserudvidelse til Cicero (Chrome og Edge)
+NFClibra-hjælper 0.6.6 – browserudvidelse til Cicero (Chrome og Edge)
 
 Kører kun på cicero.systematic.com og sandkassen cloud-education.nonprod.cicero-lms.com, og kun i browseren.
 Ændrer visningen af Cicero og giver genveje, QR-koder og skjulte CPR-numre. Den arbejder med det, der står

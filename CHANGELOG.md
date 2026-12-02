@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.6.6
+- Klik på status: udvidelsen venter nu, til posten er gledet helt ind og står stille, før den klikker på Materialer. Klikkede den, mens posten gled ind, skjulte Cicero fanens indhold, når posten var på plads – derfor den tomme fane. Står posten ikke stille inden for 4 sekunder, klikkes der ikke.
+
 ## 0.6.5
 - Klik på status: udvidelsen klikker på Materialer præcis én gang og aldrig igen (før kunne den klikke en ekstra gang, mens Cicero byggede fanerne om). Klikket sendes som et helt museklik – tryk ned, slip, klik – ligesom når man selv klikker.
 
