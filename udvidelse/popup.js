@@ -17,7 +17,7 @@ function visOpdatering() {
       ny.innerHTML = '';
       const a = document.createElement('a');
       a.href = o.zip || o.side; a.target = '_blank'; a.textContent = 'Hent';
-      ny.append(`Version ${o.version} er klar. `, a, ' – pak den ud oven i den gamle mappe, og genindlæs udvidelsen.');
+      ny.append(`Version ${o.version} er klar. `, a, ' – pak den ud oven i den gamle mappe, klik på genindlæs-pilen ved udvidelsen, og tryk F5 i Cicero.');
       ny.style.display = 'block';
     } else ny.style.display = 'none';
     status.textContent = o && o.tjekket

@@ -58,7 +58,7 @@ async function aabn(f) {
 }
 const linjer = () => p.evaluate(() => [...document.querySelectorAll('table.mat tbody tr')].map((tr) => {
   const l = tr.querySelector('[data-nh-ims]');
-  return { nr: tr.cells[0].textContent, i: l ? [...tr.cells].indexOf(l.closest('td')) : -1, tekst: l ? l.innerText : null };
+  return { nr: tr.cells[0].textContent, i: l ? [...tr.cells].indexOf(l.closest('td')) : -1, tekst: l ? [...l.children].map((c) => c.textContent).join(' ') : null };
 }));
 const tip = () => p.evaluate(() => {
   const h = [...document.documentElement.children].find((e) => e.shadowRoot);
@@ -78,8 +78,8 @@ await p.evaluate(() => { window.__S.statusKlik = false; });
 await aabn('222222222'); await w(1200);
 let l = await linjer();
 const ved = (nr) => l.find((x) => x.nr === nr);
-ok('Hyldetekst under Placering', ved('5402289998').tekst === '↳ VO krimi/spænd Jeo - Ka' && ved('5402289998').i === 1, JSON.stringify(ved('5402289998')));
-ok('Lager: hyldenummeret står i linjen', ved('5402290015').tekst === '↳ Lager på HB /Lager - spørg personalet/093', JSON.stringify(ved('5402290015')));
+ok('Hyldetekst under Placering', ved('5402289998').tekst === 'IMS VO krimi/spænd Jeo - Ka' && ved('5402289998').i === 1, JSON.stringify(ved('5402289998')));
+ok('Lager: hyldenummeret står i linjen', ved('5402290015').tekst === 'IMS Lager på HB /Lager - spørg personalet/093', JSON.stringify(ved('5402290015')));
 ok('Ikke i IMS: ingen linje', ved('5403152082').tekst === null);
 ok('Opslag fejler: ingen linje', ved('5404813465').tekst === null);
 ok('Ét GET-opslag pr. materiale med Ciceros billet', info.length === 4 && info.every((x) => x.metode === 'GET' && x.auth === 'Bearer ' + jwt) && new Set(info.map((x) => x.id)).size === 4, JSON.stringify(info.map((x) => x.id)));
@@ -93,12 +93,14 @@ ok('Musen væk: væk', (await tip()) === null);
 // Ctrl+C på linjen tager kun hyldeteksten (ikke pilen)
 const kop = await p.evaluate(() => { const s = document.querySelector('[data-nh-ims] span:last-child'); return s.textContent; });
 ok('Hyldeteksten står i sit eget element (til Ctrl+C)', kop === 'VO krimi/spænd Jeo - Ka');
+const m = await p.evaluate(() => { const b = document.querySelector('[data-nh-ims] span:first-child'), t = b.nextElementSibling, rb = b.getBoundingClientRect(), rt = t.getBoundingClientRect(); return { tekst: b.textContent, bred: Math.round(rb.width), midt: Math.round(Math.abs((rb.top + rb.bottom) / 2 - (rt.top + Math.min(rt.height, 18) / 2))), kant: getComputedStyle(b).borderTopStyle }; });
+ok('IMS-mærkat: boks ud for teksten', m.tekst === 'IMS' && m.kant === 'solid' && m.bred > 15 && m.midt <= 3, JSON.stringify(m));
 // Fanen tegnes forfra: linjerne kommer igen fra hukommelsen, uden nye opslag
 info = [];
 await p.evaluate(() => [...document.querySelectorAll('#flyin [role=tab]')][0].click()); await w(200);
 await p.evaluate(() => [...document.querySelectorAll('#flyin [role=tab]')].find((t) => t.textContent === 'Materialer').click()); await w(800);
 l = await linjer();
-ok('Fanen igen: linjerne er der, ingen nye opslag', ved('5402289998').tekst === '↳ VO krimi/spænd Jeo - Ka' && info.length === 0, 'opslag ' + info.length);
+ok('Fanen igen: linjerne er der, ingen nye opslag', ved('5402289998').tekst === 'IMS VO krimi/spænd Jeo - Ka' && info.length === 0, 'opslag ' + info.length);
 // Slået fra
 await p.evaluate(() => window.chrome.storage.sync.set({ ims: false })); await w(400);
 ok('Slået fra: linjerne forsvinder', (await linjer()).every((x) => x.tekst === null));

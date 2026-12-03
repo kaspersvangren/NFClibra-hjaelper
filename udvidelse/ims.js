@@ -1,7 +1,7 @@
 /*
  * IMS-placering på fanen Materialer: en grå linje under Placering med IMS-hyldeteksten, fx
  *   Hovedbiblioteket/Voksen/Udlån/Krimi
- *   ↳ VO krimi/spænd Jeo - Ka
+ *   [IMS] VO krimi/spænd Jeo - Ka
  * Musen over linjen viser IMS-placeringen (hvis den er en anden end hyldeteksten) og IMS-status.
  *
  * Materialenummer → internt id kommer fra Ciceros egen materialeliste (cicero-side.js),
@@ -109,13 +109,15 @@
   function linje(mid, d) {
     const el = document.createElement('div');
     el.setAttribute('data-nh-ims', String(mid));
-    el.style.cssText = 'font-size:.84em;opacity:.68;margin-top:2px;line-height:1.3;cursor:default;white-space:normal';
-    const pil = document.createElement('span');
-    pil.textContent = '↳ ';
-    pil.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'display:flex;align-items:flex-start;gap:6px;font-size:.84em;opacity:.68;margin-top:3px;line-height:1.3;cursor:default;white-space:normal';
+    const maerke = document.createElement('span');
+    maerke.textContent = 'IMS';
+    maerke.setAttribute('aria-hidden', 'true');
+    // Lille grå boks i tekstens egen farve; står ud for første linje, også når teksten brydes
+    maerke.style.cssText = 'flex:none;font-size:.78em;line-height:1.35;padding:0 4px;margin-top:.12em;border:1px solid currentColor;border-radius:3px;letter-spacing:.02em;user-select:none';
     const tekst = document.createElement('span');
     tekst.textContent = d.hylde;   // eget element, så Ctrl+C kun tager hyldeteksten
-    el.append(pil, tekst);
+    el.append(maerke, tekst);
     el._ims = d;
     return el;
   }

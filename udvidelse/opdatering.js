@@ -33,7 +33,7 @@
     txt.innerHTML = '';
     const b = document.createElement('b');
     b.textContent = `NFClibra-hjælper ${o.version}`;
-    txt.append(b, ' er klar. Pak den ud oven i den gamle mappe, og genindlæs udvidelsen.');
+    txt.append(b, ' er klar. Pak den ud oven i den gamle mappe, klik på genindlæs-pilen ved udvidelsen, og tryk F5 i Cicero.');
     hent.href = o.zip || o.side;
     hent.title = o.zip ? 'Hent zip-filen' : 'Åbn udgivelsen på GitHub';
     bar.style.display = 'flex';

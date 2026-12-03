@@ -1,5 +1,9 @@
 # Ændringer
 
+## 0.7.3
+- IMS-linjen har nu en lille "IMS"-boks foran hyldeteksten i stedet for pilen ↳, som var for smal og pegede ind under linjen. Ctrl+C tager stadig kun hyldeteksten.
+- Beskeden om en ny version siger nu også "tryk F5 i Cicero" – ellers kører den gamle udgave videre i fanen.
+
 ## 0.7.2
 - IMS-placering: opslaget bruger nu Ciceros rigtige adresse `material/materialInfo` (med stort I). Med lille i svarede Cicero "404 Not Found", så der kom ingen linjer.
 
@@ -7,7 +11,7 @@
 - IMS-placering virker nu i Cicero, hvor overskrifterne står i én tabel og rækkerne i en anden (faste overskrifter over et rulle-felt). Udvidelsen finder kolonnen Placering ud fra placeringen på skærmen i stedet for at kræve, at de er i samme tabel.
 
 ## 0.7.0
-- Ny: IMS-placering på fanen Materialer. Under Placering står IMS-hyldeteksten (fx "↳ VO krimi/spænd Jeo - Ka", på lageret med hyldenummer). Musen over linjen viser IMS-placeringen og IMS-status (fx "På plads", "På lokalitet"). Kun materialer, der er med i IMS. Egen kontakt i opsætningen.
+- Ny: IMS-placering på fanen Materialer. Under Placering står IMS-hyldeteksten (fx "IMS  VO krimi/spænd Jeo - Ka" (IMS i en lille boks), på lageret med hyldenummer). Musen over linjen viser IMS-placeringen og IMS-status (fx "På plads", "På lokalitet"). Kun materialer, der er med i IMS. Egen kontakt i opsætningen.
 - Opsætningens afsnit "Materialevalg" hedder nu "Katalog og materialevalg".
 
 ## 0.6.7
