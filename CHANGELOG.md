@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.7.4
+- Ny opsætning: kontakterne er samlet i fire kort efter, hvor i Cicero de bruges – Låner og udlån, Søgning og poster, Materialevalg og Overalt i Cicero – i to kolonner. Den fulde forklaring står, når musen holdes over en kontakt. Opdateringer ligger i en linje i bunden. Indstillingerne er de samme som før.
+
 ## 0.7.3
 - IMS-linjen har nu en lille "IMS"-boks foran hyldeteksten i stedet for pilen ↳, som var for smal og pegede ind under linjen. Ctrl+C tager stadig kun hyldeteksten.
 - Beskeden om en ny version siger nu også "tryk F5 i Cicero" – ellers kører den gamle udgave videre i fanen.

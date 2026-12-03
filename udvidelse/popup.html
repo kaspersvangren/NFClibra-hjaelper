@@ -4,82 +4,107 @@
 <meta charset="utf-8">
 <title>NFClibra-hjælper</title>
 <style>
-  :root { --bg: #fff; --fg: #1f1f1f; --muted: #6b6b6b; --line: #e3e3e3; --on: #1976d2; --off: #b8b8b8; }
+  :root { --bg: #fff; --kort: #fff; --fg: #1f1f1f; --muted: #6b6b6b; --line: #e3e3e3; --on: #1976d2; --off: #b8b8b8; --flade: #f4f4f4; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #242424; --fg: #ececec; --muted: #a0a0a0; --line: #3a3a3a; --on: #4a9eff; --off: #5a5a5a; }
+    :root { --bg: #1e1e1e; --kort: #262626; --fg: #ececec; --muted: #a0a0a0; --line: #3a3a3a; --on: #4a9eff; --off: #5a5a5a; --flade: #2c2c2c; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; width: 330px; background: var(--bg); color: var(--fg);
-    font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
+  body { margin: 0; width: 560px; background: var(--bg); color: var(--fg); font: 13px/1.4 system-ui, "Segoe UI", sans-serif; }
   header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; }
-  header img { width: 28px; height: 28px; }
-  header b { font-size: 15px; display: block; }
+  header img { width: 26px; height: 26px; }
+  header b { font-size: 15px; flex: 1; }
   header span { color: var(--muted); font-size: 12px; }
-  h2 { margin: 10px 16px 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  label { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 8px 16px; cursor: pointer; }
-  label:hover { background: rgba(127,127,127,.08); }
-  .t small { display: block; color: var(--muted); font-size: 12px; }
-  kbd { font: 600 11px ui-monospace, Consolas, monospace; padding: 0 4px; border-radius: 3px;
-    background: rgba(127,127,127,.18); }
-  input { position: absolute; opacity: 0; pointer-events: none; }
-  .sw { flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--off); position: relative;
-    transition: background .15s; }
-  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%;
-    background: #fff; transition: transform .15s; }
-  input:checked + .sw { background: var(--on); }
-  input:checked + .sw::after { transform: translateX(14px); }
-  input:focus-visible + .sw { outline: 2px solid var(--on); outline-offset: 2px; }
-  .ny { display: none; margin: 0 16px 6px; padding: 9px 11px; border-radius: 8px; background: rgba(25,118,210,.12); }
+  .ny { display: none; margin: 0 16px 10px; padding: 9px 11px; border-radius: 8px; background: rgba(25,118,210,.12); }
   .ny a { color: var(--on); font-weight: 600; }
-  .tjek { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 16px 8px; color: var(--muted); font-size: 12px; }
-  .tjek button { border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); padding: 3px 8px; font: inherit; cursor: pointer; }
-  footer { margin-top: 8px; padding: 10px 16px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; align-items: start; }
+  .kol { display: grid; gap: 10px; }
+  section { background: var(--kort); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px 4px; }
+  h2 { display: flex; align-items: center; gap: 7px; margin: 0 8px 2px; font-size: 13px; font-weight: 600; }
+  h2 svg { width: 16px; height: 16px; flex: none; stroke: var(--muted); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  label:hover { background: var(--flade); }
+  .t small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+  kbd { font: 600 10.5px ui-monospace, Consolas, monospace; padding: 0 3px; border-radius: 3px; background: rgba(127,127,127,.18); }
+  input { position: absolute; opacity: 0; pointer-events: none; }
+  .sw { flex: none; width: 30px; height: 18px; border-radius: 9px; background: var(--off); position: relative; transition: background .15s; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  input:checked + .sw { background: var(--on); }
+  input:checked + .sw::after { transform: translateX(12px); }
+  input:focus-visible + .sw { outline: 2px solid var(--on); outline-offset: 2px; }
+  .bund { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 16px 0; padding-top: 8px;
+    border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .bund label { padding: 4px 6px; gap: 8px; justify-content: flex-start; flex-direction: row-reverse; }
+  .bund button { border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--fg); padding: 3px 9px; font: inherit; cursor: pointer; flex: none; }
+  footer { padding: 6px 16px 12px; color: var(--muted); font-size: 11px; line-height: 1.4; }
 </style>
 </head>
 <body>
 <header>
   <img src="ikon48.png" alt="">
-  <div><b>NFClibra-hjælper</b><span id="ver"></span></div>
+  <b>NFClibra-hjælper</b><span id="ver"></span>
 </header>
 <div class="ny" id="ny"></div>
 
-<h2>Musen</h2>
-<label><span class="t">QR ved lånernummer<small>Til NFClibras kamera i Låner-feltet</small></span>
-  <input type="checkbox" data-k="qrLaaner"><span class="sw"></span></label>
-<label><span class="t">QR ved CQL-linjen<small>Til NFClibras CQL-kamera</small></span>
-  <input type="checkbox" data-k="qrCql"><span class="sw"></span></label>
-<label><span class="t">Store forsider<small>Når musen holdes over en lille forside</small></span>
-  <input type="checkbox" data-k="forsider"><span class="sw"></span></label>
+<main>
+  <div class="kol">
+    <section>
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>Låner og udlån</h2>
+      <label title="Hold musen over et lånernummer: en QR-knap viser nummeret som QR-kode til NFClibras kamera i Låner-feltet.">
+        <span class="t">QR ved lånernummer<small>Til NFClibras kamera</small></span>
+        <input type="checkbox" data-k="qrLaaner"><span class="sw"></span></label>
+      <label title="Prikker mens man taster i CPR- og Låner-feltet, ellers 311210-****. Hold øjet nede for at se hele nummeret. Ctrl+C kopierer hele nummeret.">
+        <span class="t">Skjul CPR-numre<small>311210-****, øjet viser</small></span>
+        <input type="checkbox" data-k="skjulCpr"><span class="sw"></span></label>
+      <label title="Ctrl+Enter trykker på Gennemfør udlån, Afslut aflevering eller Opret reservation.">
+        <span class="t"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> gennemfører<small>Udlån, aflevering, reservation</small></span>
+        <input type="checkbox" data-k="ctrlEnter"><span class="sw"></span></label>
+    </section>
+    <section>
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.2 10.5h11l2-7.5H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Materialevalg</h2>
+      <label title="Når en post åbnes i materialevalgslisten, står Eks · Hjemme · Udlånt · Bestilt · Res ved Bestillingsoplysninger. Musen over Eks viser placeringerne.">
+        <span class="t">Beholdning ved bestilling<small>Eks · Hjemme · Udlånt · Bestilt · Res</small></span>
+        <input type="checkbox" data-k="beholdning"><span class="sw"></span></label>
+    </section>
+  </div>
+  <div class="kol">
+    <section>
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Søgning og poster</h2>
+      <label title="Hold musen over Ciceros CQL-linje: en QR-knap viser hele søgningen med filtre til NFClibras CQL-kamera.">
+        <span class="t">QR ved CQL-linjen</span>
+        <input type="checkbox" data-k="qrCql"><span class="sw"></span></label>
+      <label title="Hold musen over en lille forside for at se den stor.">
+        <span class="t">Store forsider</span>
+        <input type="checkbox" data-k="forsider"><span class="sw"></span></label>
+      <label title="Musen over status (fx 2/5) viser også, hvor de hjemmeværende står: først din egen filial, så de andre.">
+        <span class="t">Placeringer i status</span>
+        <input type="checkbox" data-k="placeringer"><span class="sw"></span></label>
+      <label title="Klik på status (fx 2/5) åbner posten direkte på fanen Materialer.">
+        <span class="t">Klik på status åbner Materialer</span>
+        <input type="checkbox" data-k="statusKlik"><span class="sw"></span></label>
+      <label title="På fanen Materialer står IMS-hyldeteksten under Placering. Musen over linjen viser IMS-placering og IMS-status.">
+        <span class="t">IMS-placering</span>
+        <input type="checkbox" data-k="ims"><span class="sw"></span></label>
+    </section>
+    <section>
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg>Overalt i Cicero</h2>
+      <label title="Hold Ctrl, peg på et felt (titel, forfatter, nummer …) og tryk C for at kopiere hele feltet.">
+        <span class="t">Kopiér felt<small><kbd>Ctrl</kbd> + mus, tryk <kbd>C</kbd></small></span>
+        <input type="checkbox" data-k="kopier"><span class="sw"></span></label>
+      <label title="Peg på en låner eller et materiale og tryk Ctrl+Shift+L (låner), M (materiale), B (katalog) eller R (reservér) – som i Cicero LMS.">
+        <span class="t">Træk med <kbd>Ctrl</kbd>+<kbd>Shift</kbd><small><kbd>L</kbd> låner · <kbd>M</kbd> materiale · <kbd>B</kbd> katalog · <kbd>R</kbd> reservér</small></span>
+        <input type="checkbox" data-k="traek"><span class="sw"></span></label>
+    </section>
+  </div>
+</main>
 
-<h2>Katalog og materialevalg</h2>
-<label><span class="t">Beholdning ved bestilling<small>Eks., hjemme, udlånt, bestilt og res. ved Bestillingsoplysninger</small></span>
-  <input type="checkbox" data-k="beholdning"><span class="sw"></span></label>
-<label><span class="t">Placeringer i status<small>Hvor de hjemmeværende står, når musen er over status</small></span>
-  <input type="checkbox" data-k="placeringer"><span class="sw"></span></label>
-<label><span class="t">Klik på status åbner Materialer<small>Posten åbner direkte på fanen Materialer</small></span>
-  <input type="checkbox" data-k="statusKlik"><span class="sw"></span></label>
-<label><span class="t">IMS-placering under Placering<small>IMS-hyldeteksten på fanen Materialer; musen viser IMS-status</small></span>
-  <input type="checkbox" data-k="ims"><span class="sw"></span></label>
+<div class="bund">
+  <label title="Spørger GitHub højst hver 6. time og viser en besked i Cicero, når der er en ny version.">
+    <span>Tjek for nye versioner · <span id="status"></span></span>
+    <input type="checkbox" data-k="tjekOpdatering"><span class="sw"></span></label>
+  <button type="button" id="tjeknu">Tjek nu</button>
+</div>
 
-<h2>Privatliv</h2>
-<label><span class="t">Skjul CPR-numre<small>Prikker når man taster, ellers 311210-****. Hold øjet nede for at se</small></span>
-  <input type="checkbox" data-k="skjulCpr"><span class="sw"></span></label>
-
-<h2>Tastatur</h2>
-<label><span class="t">Ctrl + mus: kopiér felt<small>Hold <kbd>Ctrl</kbd>, peg, tryk <kbd>C</kbd></small></span>
-  <input type="checkbox" data-k="kopier"><span class="sw"></span></label>
-<label><span class="t"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> gennemfører<small>Udlån, aflevering og reservation</small></span>
-  <input type="checkbox" data-k="ctrlEnter"><span class="sw"></span></label>
-<label><span class="t">Træk med <kbd>Ctrl</kbd>+<kbd>Shift</kbd><small><kbd>L</kbd> låner · <kbd>M</kbd> materiale · <kbd>B</kbd> katalog · <kbd>R</kbd> reservér</small></span>
-  <input type="checkbox" data-k="traek"><span class="sw"></span></label>
-
-<h2>Opdateringer</h2>
-<label><span class="t">Tjek for nye versioner<small>Spørger GitHub højst hver 6. time og viser en besked i Cicero</small></span>
-  <input type="checkbox" data-k="tjekOpdatering"><span class="sw"></span></label>
-<div class="tjek"><span id="status"></span><button type="button" id="tjeknu">Tjek nu</button></div>
-
-<footer>Ændringer virker med det samme i Cicero. Udvidelsen arbejder kun i browseren og sender intet videre. Beholdningen slås op i Cicero med dit eget login – kun læsning og kun bogens data. Den spørger kun GitHub om nyeste version.</footer>
+<footer>Ændringer virker med det samme i Cicero. Udvidelsen arbejder kun i browseren og sender intet videre. Beholdning, placeringer og IMS slås op i Cicero med dit eget login – kun læsning. Den spørger kun GitHub om nyeste version.</footer>
 <script src="popup.js"></script>
 </body>
 </html>

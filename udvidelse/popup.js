@@ -1,6 +1,6 @@
 // Opsætning: én kontakt pr. funktion, gemt i browserprofilen (følger med ved Chrome-/Edge-synkronisering)
 const STD = { qrLaaner: true, qrCql: true, forsider: true, kopier: true, ctrlEnter: true, traek: true, skjulCpr: true, tjekOpdatering: true, beholdning: true, placeringer: true, statusKlik: true, ims: true };
-document.getElementById('ver').textContent = 'Version ' + chrome.runtime.getManifest().version;
+document.getElementById('ver').textContent = chrome.runtime.getManifest().version;
 const boxes = [...document.querySelectorAll('input[data-k]')];
 chrome.storage.sync.get(STD, (v) => {
   for (const b of boxes) b.checked = !!v[b.dataset.k];
@@ -21,8 +21,8 @@ function visOpdatering() {
       ny.style.display = 'block';
     } else ny.style.display = 'none';
     status.textContent = o && o.tjekket
-      ? (o.ny ? '' : 'Du har den nyeste. ') + 'Tjekket ' + new Date(o.tjekket).toLocaleString('da-DK', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-      : 'Ikke tjekket endnu';
+      ? (o.ny ? '' : 'nyeste · ') + 'tjekket ' + new Date(o.tjekket).toLocaleString('da-DK', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+      : 'ikke tjekket endnu';
   });
 }
 document.getElementById('tjeknu').addEventListener('click', () => {
