@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.8.1
+- Køresedler: boksen med ejer og materialenummer står nu i nederste højre hjørne af papiret. Resten af køresedlen er uændret.
+
 ## 0.8.0
 - Ny: ejer og materialenummer på køresedler til fjernlån (trin 1: manuel udskrift fra fjernlånet). Når køresedlen printes, tilføjes en boks med "Ejer: Gentofte (DK-715700)" og "Materialenr.: …", så den kan findes i stakken – også når en bog videresendes og køresedlen ikke går til ejeren. Ejeren er biblioteket, der er bestilt fra; for folkebiblioteker findes kommunen ud fra biblioteksnummeret (DK-7 + kommunekode), ellers bruges navnet fra fjernlånet. Virker både med Cicero Print og browserens print. Egen kontakt i opsætningen ("Ejer på køresedler").
 

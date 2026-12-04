@@ -110,11 +110,12 @@
     if (typeof seddel !== 'string' || !/routeplan-title|K(ø|&oslash;)reseddel/i.test(seddel) || seddel.includes('nh-ejer')) return seddel;
     const { navn, nummer } = ejerTekst(info);
     if (!navn && !nummer && !info.nr) return seddel;
-    const blok = '<br><br><div class="nh-ejer" style="display:inline-block;margin:6px 0 18px;padding:10px 16px;border:2px solid #000;font-family:\'Times New Roman\'">' +
+    // Fast i nederste højre hjørne af papiret
+    const blok = '<div class="nh-ejer" style="position:fixed;right:12mm;bottom:12mm;margin:0;padding:10px 16px;border:2px solid #000;background:#fff;font-family:\'Times New Roman\'">' +
       (navn || nummer ? '<span style="font-size:16px">Ejer:</span><br><span style="font-size:26px;font-weight:bold">' + html(navn || nummer) + '</span>' +
         (navn && nummer ? ' <span style="font-size:16px">(' + html(nummer) + ')</span>' : '') : '') +
       (info.nr ? (navn || nummer ? '<br>' : '') + '<span style="font-size:16px">Materialenr.:</span> <span style="font-size:22px;font-weight:bold">' + html(info.nr) + '</span>' : '') +
-      '</div><br>';
+      '</div>';
     const i = seddel.search(/<span class="footer"/i);
     if (i >= 0) return seddel.slice(0, i) + blok + seddel.slice(i);
     const j = seddel.search(/<\/body>/i);

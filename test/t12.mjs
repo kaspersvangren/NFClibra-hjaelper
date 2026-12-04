@@ -42,7 +42,7 @@ await p.goto('https://cicero.systematic.com/reservations/ill-search'); await w(5
 let s = await print(24166905, 289134800);
 const txt = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 ok('Ejer (kommune ud fra nummeret) og materialenr. på sedlen', /Ejer: Gentofte \(DK-715700\) Materialenr\.: 5402839483/.test(txt(s)), txt(s));
-ok('Står før datoen nederst', s.indexOf('nh-ejer') < s.indexOf('class="footer"') && s.includes('Rute: 16'));
+ok('Fast i nederste højre hjørne; resten af sedlen uændret', /class="nh-ejer" style="position:fixed;right:12mm;bottom:12mm/.test(s) && s.replace(/<div class="nh-ejer"[\s\S]*?<\/div>/, '') === SEDDEL);
 ok('Det er den ændrede seddel, der sendes til Cicero Print', tilPrint.length === 1 && /Ejer: Gentofte \(DK-715700\)/.test(txt(tilPrint[0].content)), txt(tilPrint[0] ? tilPrint[0].content : ''));
 ok('Intet om låneren på sedlen', !s.includes('Testesen'));
 ok('Ikke modtageren (videresendelse) men ejeren', !/Ejer:[^<]*Rødovre/.test(txt(s)));
