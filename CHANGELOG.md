@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.8.0
+- Ny: ejer og materialenummer på køresedler til fjernlån (trin 1: manuel udskrift fra fjernlånet). Når køresedlen printes, tilføjes en boks med "Ejer: Gentofte (DK-715700)" og "Materialenr.: …", så den kan findes i stakken – også når en bog videresendes og køresedlen ikke går til ejeren. Ejeren er biblioteket, der er bestilt fra; for folkebiblioteker findes kommunen ud fra biblioteksnummeret (DK-7 + kommunekode), ellers bruges navnet fra fjernlånet. Virker både med Cicero Print og browserens print. Egen kontakt i opsætningen ("Ejer på køresedler").
+
 ## 0.7.4
 - Ny opsætning: kontakterne er samlet i fire kort efter, hvor i Cicero de bruges – Låner og udlån, Søgning og poster, Materialevalg og Overalt i Cicero – i to kolonner. Den fulde forklaring står, når musen holdes over en kontakt. Opdateringer ligger i en linje i bunden. Indstillingerne er de samme som før.
 

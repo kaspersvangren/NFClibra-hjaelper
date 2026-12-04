@@ -9,7 +9,7 @@
   const NH = (window.NH = {});
 
   // ---------- Indstillinger ----------
-  NH.STD = { qrLaaner: true, qrCql: true, forsider: true, kopier: true, ctrlEnter: true, traek: true, skjulCpr: true, tjekOpdatering: true, beholdning: true, placeringer: true, statusKlik: true, ims: true };
+  NH.STD = { qrLaaner: true, qrCql: true, forsider: true, kopier: true, ctrlEnter: true, traek: true, skjulCpr: true, tjekOpdatering: true, beholdning: true, placeringer: true, statusKlik: true, ims: true, koreseddel: true };
   NH.cfg = { ...NH.STD };
   const cfgLyttere = [];
   NH.onCfg = (f) => cfgLyttere.push(f);

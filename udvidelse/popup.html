@@ -58,6 +58,9 @@
       <label title="Ctrl+Enter trykker på Gennemfør udlån, Afslut aflevering eller Opret reservation.">
         <span class="t"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> gennemfører<small>Udlån, aflevering, reservation</small></span>
         <input type="checkbox" data-k="ctrlEnter"><span class="sw"></span></label>
+      <label title="Når en køreseddel til et fjernlån printes, skriver udvidelsen ejeren (biblioteket, der er bestilt fra) og materialenummeret på sedlen – så den kan findes i stakken, også når bogen videresendes.">
+        <span class="t">Ejer på køresedler<small>Ejer og materialenr. på fjernlån</small></span>
+        <input type="checkbox" data-k="koreseddel"><span class="sw"></span></label>
     </section>
     <section>
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.2 10.5h11l2-7.5H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>Materialevalg</h2>
@@ -104,7 +107,7 @@
   <button type="button" id="tjeknu">Tjek nu</button>
 </div>
 
-<footer>Ændringer virker med det samme i Cicero. Udvidelsen arbejder kun i browseren og sender intet videre. Beholdning, placeringer og IMS slås op i Cicero med dit eget login – kun læsning. Den spørger kun GitHub om nyeste version.</footer>
+<footer>Ændringer virker med det samme i Cicero. Udvidelsen arbejder kun i browseren og sender intet videre. Beholdning, placeringer og IMS slås op i Cicero med dit eget login – kun læsning. På køresedler tilføjes ejer og materialenr. fra Ciceros egne data. Den spørger kun GitHub om nyeste version.</footer>
 <script src="popup.js"></script>
 </body>
 </html>
