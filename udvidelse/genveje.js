@@ -131,6 +131,7 @@
     if (!ok) return NH.toast('Fandt ikke CQL-feltet i katalogsøgningen');
     if (!(await fillAndSearch(field, cql))) NH.toast('Kunne ikke udfylde CQL-feltet');
   }
+  NH.katalog = katalog; // bruges også af reservationer.js
 
   // ---------- R: reservering ----------
   const outsideRows = (b) => !b.closest(NH.ROW_SEL);

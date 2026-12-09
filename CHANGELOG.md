@@ -1,5 +1,8 @@
 # Ændringer
 
+## 0.9.0
+- Ny: reservationer pr. titel. Efter en reservationssøgning (fx "mere end 10 reservationer") viser knappen "Vis pr. titel" reservationerne samlet pr. faust: Titel, Forfatter, Faust, Res., Eks., Hjemme og Res./eks. Sorteret efter reservationer pr. eksemplar (titler uden eksemplarer øverst), med filter "mindst __ res. pr. eks.", Kopiér til Excel og klik på titel → katalogsøgning. Bygger på Ciceros eget svar på søgningen; intet om lånerne bruges. Egen kontakt i opsætningen.
+
 ## 0.8.1
 - Køresedler: boksen med ejer og materialenummer står nu i nederste højre hjørne af papiret. Resten af køresedlen er uændret.
 

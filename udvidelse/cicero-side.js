@@ -51,6 +51,7 @@
         if (/\/ill\/\d+$/.test(sti)) this.addEventListener('load', fjernlaan, { once: true });
         const rp = sti.match(/\/ill\/print\/routePlan\/(\d+)$/);
         if (rp && koreseddelTil) skrivPaaKoreseddel(this, rp[1]);
+        if (/\/reservationsearch\/search$/.test(sti)) this.addEventListener('load', reservationer, { once: true });
       }
     } catch (_) {}
     return send.apply(this, arguments);
@@ -64,6 +65,29 @@
       const par = (Array.isArray(data) ? data : []).map((m) => [String(m.materialNumber || ''), m.materialId && m.materialId.id])
         .filter(([nr, id]) => nr && Number.isFinite(id));
       if (par.length) window.dispatchEvent(new CustomEvent('nh-materialer', { detail: JSON.stringify(par) }));
+    } catch (_) {}
+  }
+
+  // ---------- Reservationssøgning samlet pr. titel ----------
+  // Ciceros svar har én række pr. reservation (fx 3000+). Her samles det pr. faust, og kun titel, forfatter,
+  // faust og tallene (reservationer, eksemplarer, hjemme) sendes videre – intet om lånerne.
+  function reservationer() {
+    try {
+      if (this.status !== 200) return;
+      const d = this.responseType === 'json' ? this.response : JSON.parse(this.responseText);
+      const liste = (d && d.reservationSearchInfos) || [];
+      const titler = new Map();
+      for (const r of liste) {
+        const faust = String((r.recordId && r.recordId.value) || '');
+        if (!faust) continue;
+        let t = titler.get(faust);
+        if (!t) titler.set(faust, t = { faust, titel: (r.title && r.title.value) || r.periodicalName || '', forfatter: (r.author && r.author.value) || '', res: 0, eks: 0, hjemme: 0, raekker: 0 });
+        t.raekker++;
+        t.res = Math.max(t.res, +r.numberOfReservationsOfRecord || 0);
+        t.eks = Math.max(t.eks, +r.numberOfMaterialsInHolding || 0);
+        t.hjemme = Math.max(t.hjemme, +r.numberOfAvailableMaterials || 0);
+      }
+      window.dispatchEvent(new CustomEvent('nh-reservationer', { detail: JSON.stringify({ i_alt: d.totalCount || liste.length, titler: [...titler.values()] }) }));
     } catch (_) {}
   }
 
